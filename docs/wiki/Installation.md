@@ -66,4 +66,4 @@ cargo build --release --no-default-features
 | macOS 提示“无法验证开发者” | 未签名/未公证 | 右键打开，或按发布说明处理 quarantine |
 | 运行 GUI 无窗口 | 使用了 `--no-default-features` 构建 | 重新执行默认特性构建 |
 
-更多构建细节见 [Architecture](Architecture) 与仓库中的 [CONTRIBUTING.md](https://github.com/sutchan/tessera-disk-analyzer/blob/main/CONTRIBUTING.md)。
+更多构建细节见 [Architecture](Architecture) 与仓库中的 [CONTRIBUTING.md](https://github.com/sutchan/tessera-disk-analyzer/blob/main/.github/CONTRIBUTING.md)。

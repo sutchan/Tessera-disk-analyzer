@@ -1,8 +1,8 @@
 {
-  "captured_at": "2026-12-07T16:26:07+00:00",
+  "captured_at": "2026-12-13T07:37:33+00:00",
   "repository": {
-    "full_name": "sutchan/tessera-disk-analyzer",
-    "name": "tessera-disk-analyzer",
+    "full_name": "sutchan/Tessera-disk-analyzer",
+    "name": "Tessera-disk-analyzer",
     "description": "Tessera — open-source disk space analyzer for Windows, macOS, Linux. Treemap, large-file finder, HTML/JSON/CSV export. Rust + egui, GUI + CLI, fully local.",
     "description_length": 155,
     "homepage": "https://tessera.appti.cn",
@@ -36,7 +36,7 @@
     "license": "MIT"
   },
   "readme_zh": {
-    "bytes": 11437,
+    "bytes": 11502,
     "h1": 1,
     "h2": 9,
     "h3": 10,
@@ -61,7 +61,7 @@
       "如何只扫描某个目录或导出报告？",
       "构建失败怎么办？"
     ],
-    "word_tokens": 1008,
+    "word_tokens": 1017,
     "images": 5,
     "images_with_alt": 5,
     "has_faq": true,
@@ -70,7 +70,7 @@
     "has_usage": true
   },
   "readme_en": {
-    "bytes": 11635,
+    "bytes": 11697,
     "h1": 1,
     "h2": 9,
     "h3": 10,
@@ -95,7 +95,7 @@
       "How do I scan one folder and export reports?",
       "The build failed. What should I check?"
     ],
-    "word_tokens": 1701,
+    "word_tokens": 1710,
     "images": 5,
     "images_with_alt": 5,
     "has_faq": true,
@@ -111,14 +111,14 @@
     "code_of_conduct": true
   },
   "release": {
-    "tag": "v0.4.3",
-    "body_length": 2537,
-    "heading_count": 3,
+    "tag": "v0.4.4",
+    "body_length": 1381,
+    "heading_count": 4,
     "asset_count": 6
   },
   "github_page": {
-    "title": "GitHub - sutchan/tessera-disk-analyzer: Tessera — open-source disk space analyzer for Windows, macOS, Linux. Treemap, large-file finder, HTML/JSON/CSV export. Rust + egui, GUI + CLI, fully local. · GitHub",
-    "description": "Tessera — open-source disk space analyzer for Windows, macOS, Linux. Treemap, large-file finder, HTML/JSON/CSV export. Rust + egui, GUI + CLI, fully local. - sutchan/tessera-disk-analyzer",
+    "title": "GitHub - sutchan/Tessera-disk-analyzer: Tessera — open-source disk space analyzer for Windows, macOS, Linux. Treemap, large-file finder, HTML/JSON/CSV export. Rust + egui, GUI + CLI, fully local. · GitHub",
+    "description": "Tessera — open-source disk space analyzer for Windows, macOS, Linux. Treemap, large-file finder, HTML/JSON/CSV export. Rust + egui, GUI + CLI, fully local. - sutchan/Tessera-disk-analyzer",
     "og_image": "https://repository-images.githubusercontent.com/1476512462/1ed4b322-412b-4f6e-80f6-4f53b42ee727",
     "title_length": 204,
     "description_length": 187
@@ -153,22 +153,22 @@
   "search_ranks": [
     {
       "query": "disk space analyzer",
-      "total_count": 859,
+      "total_count": 892,
       "rank": "not_top10"
     },
     {
       "query": "treemap disk usage",
-      "total_count": 274,
+      "total_count": 290,
       "rank": "not_top10"
     },
     {
       "query": "rust disk analyzer",
-      "total_count": 327,
+      "total_count": 344,
       "rank": "not_top10"
     },
     {
       "query": "cross platform disk analyzer",
-      "total_count": 61,
+      "total_count": 64,
       "rank": "not_top10"
     },
     {
@@ -177,146 +177,15 @@
       "rank": 6
     }
   ],
-  "baseline_captured_at": "2026-12-07T15:40:00+08:00",
-  "baseline": {
-    "captured_at": "2026-12-07T15:40:00+08:00",
-    "repository": {
-      "full_name": "sutchan/Tessera",
-      "name": "Tessera",
-      "description": "Tessera: fast cross-platform disk space treemap analyzer in Rust. Visualize large folders with squarified treemaps, color-code files, and export standalone HTML reports. GUI + CLI, fully local.",
-      "description_length": 193,
-      "homepage": "https://tessera.appti.cn",
-      "topics": [
-        "cli",
-        "cross-platform",
-        "disk-analyzer",
-        "disk-space",
-        "disk-usage",
-        "egui",
-        "gui",
-        "rust",
-        "treemap",
-        "visualization",
-        "windows"
-      ],
-      "topic_count": 11,
-      "has_wiki": false,
-      "has_discussions": false,
-      "stars": 1,
-      "forks": 0,
-      "license": "MIT"
-    },
-    "readme_zh": {
-      "bytes": 6061,
-      "h1": 0,
-      "h2": 7,
-      "h3": 0,
-      "headings": [
-        "获取",
-        "快速开始",
-        "主要能力",
-        "使用",
-        "已知限制",
-        "文档",
-        "许可证"
-      ],
-      "word_tokens": 274,
-      "images": 1,
-      "images_with_alt": 1,
-      "has_faq": false,
-      "has_project_facts": false,
-      "has_install": true,
-      "has_usage": true
-    },
-    "readme_en": {
-      "bytes": 6096,
-      "h1": 0,
-      "h2": 7,
-      "h3": 0,
-      "headings": [
-        "Get it",
-        "Quick start",
-        "Highlights",
-        "Usage",
-        "Known limitations",
-        "Documentation",
-        "Licence"
-      ],
-      "word_tokens": 793,
-      "images": 1,
-      "images_with_alt": 1,
-      "has_faq": false,
-      "has_project_facts": false,
-      "has_install": true,
-      "has_usage": true
-    },
-    "machine_readable": {
-      "citation_cff": false,
-      "llms_txt": false,
-      "license": true,
-      "contributing": true,
-      "code_of_conduct": true
-    },
-    "release": {
-      "tag": "v0.4.3",
-      "body_length": 78,
-      "heading_count": 0,
-      "asset_count": 6
-    },
-    "github_page": {
-      "title": "GitHub - sutchan/Tessera: Tessera: fast cross-platform disk space treemap analyzer in Rust. Visualize large folders with squarified treemaps, color-code files, and export standalone HTML reports. GUI + CLI, fully local. · GitHub",
-      "description": "Tessera: fast cross-platform disk space treemap analyzer in Rust. Visualize large folders with squarified treemaps, color-code files, and export standalone HTML reports. GUI + CLI, fully local. - sutchan/Tessera",
-      "og_image": "https://repository-images.githubusercontent.com/1476512462/1ed4b322-412b-4f6e-80f6-4f53b42ee727"
-    },
-    "wiki_page_count": 0,
-    "site": {
-      "canonical": false,
-      "hreflang": 0,
-      "json_ld": false,
-      "og_url": false,
-      "og_image_absolute": false,
-      "twitter_title": false,
-      "robots_meta": false,
-      "sitemap": false,
-      "llms_txt": false
-    },
-    "search_ranks": [
-      {
-        "query": "disk space analyzer",
-        "total_count": 858,
-        "rank": "not_top10"
-      },
-      {
-        "query": "treemap disk usage",
-        "total_count": 273,
-        "rank": "not_top10"
-      },
-      {
-        "query": "rust disk analyzer",
-        "total_count": 326,
-        "rank": "not_top10"
-      },
-      {
-        "query": "cross platform disk analyzer",
-        "total_count": 62,
-        "rank": "not_top10"
-      },
-      {
-        "query": "tessera disk space",
-        "total_count": 11,
-        "rank": "not_top10"
-      }
-    ]
-  },
   "evaluation": {
-    "generated_at": "2026-12-07T16:26:07+00:00",
+    "generated_at": "2026-12-13T07:37:33+00:00",
     "passed": 25,
     "total": 27,
     "items": [
       {
         "key": "repo.description",
         "label": "仓库 Description 长度",
-        "baseline": 193,
+        "baseline": null,
         "current": 155,
         "target": "<= 170 字符",
         "status": "pass"
@@ -324,7 +193,7 @@
       {
         "key": "repo.topics",
         "label": "Topics 覆盖度",
-        "baseline": 11,
+        "baseline": null,
         "current": 20,
         "target": ">= 18 个",
         "status": "pass"
@@ -332,7 +201,7 @@
       {
         "key": "repo.wiki",
         "label": "Wiki 功能开关",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "true",
         "status": "pass"
@@ -340,7 +209,7 @@
       {
         "key": "readme_zh.h1",
         "label": "中文 README H1",
-        "baseline": 0,
+        "baseline": null,
         "current": 1,
         "target": "恰好 1 个",
         "status": "pass"
@@ -348,7 +217,7 @@
       {
         "key": "readme_zh.faq",
         "label": "中文 README FAQ",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -356,7 +225,7 @@
       {
         "key": "readme_zh.facts",
         "label": "中文 README 项目事实表",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -364,7 +233,7 @@
       {
         "key": "readme_en.h1",
         "label": "英文 README H1",
-        "baseline": 0,
+        "baseline": null,
         "current": 1,
         "target": "恰好 1 个",
         "status": "pass"
@@ -372,7 +241,7 @@
       {
         "key": "readme_en.faq",
         "label": "英文 README FAQ",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -380,7 +249,7 @@
       {
         "key": "readme_en.facts",
         "label": "英文 README 项目事实表",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -388,7 +257,7 @@
       {
         "key": "machine.citation_cff",
         "label": "CITATION.cff",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -396,7 +265,7 @@
       {
         "key": "machine.llms_txt",
         "label": "根目录 llms.txt",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -404,23 +273,23 @@
       {
         "key": "release.body",
         "label": "最新 Release 正文长度",
-        "baseline": 78,
-        "current": 2537,
+        "baseline": null,
+        "current": 1381,
         "target": ">= 1000 字符",
         "status": "pass"
       },
       {
         "key": "release.headings",
         "label": "最新 Release 结构化小标题",
-        "baseline": 0,
-        "current": 3,
+        "baseline": null,
+        "current": 4,
         "target": ">= 2 个",
         "status": "pass"
       },
       {
         "key": "wiki.pages",
         "label": "Wiki 页面数",
-        "baseline": 0,
+        "baseline": null,
         "current": 0,
         "target": ">= 5 个",
         "status": "fail"
@@ -444,7 +313,7 @@
       {
         "key": "site.canonical",
         "label": "站点 canonical",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -452,7 +321,7 @@
       {
         "key": "site.hreflang",
         "label": "站点 hreflang",
-        "baseline": 0,
+        "baseline": null,
         "current": 3,
         "target": ">= 3 条",
         "status": "pass"
@@ -460,7 +329,7 @@
       {
         "key": "site.json_ld",
         "label": "站点 JSON-LD",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -468,7 +337,7 @@
       {
         "key": "site.og_url",
         "label": "站点 og:url",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -476,7 +345,7 @@
       {
         "key": "site.og_image_absolute",
         "label": "站点绝对 OG 图",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -484,7 +353,7 @@
       {
         "key": "site.twitter_title",
         "label": "Twitter title",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -492,7 +361,7 @@
       {
         "key": "site.robots_meta",
         "label": "robots meta",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -500,7 +369,7 @@
       {
         "key": "site.sitemap",
         "label": "sitemap.xml",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"
@@ -508,7 +377,7 @@
       {
         "key": "site.llms_txt",
         "label": "站点 llms.txt",
-        "baseline": false,
+        "baseline": null,
         "current": true,
         "target": "存在",
         "status": "pass"

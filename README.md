@@ -202,16 +202,16 @@ tessera-cli scan /path/to/folder --html report.html --json report.json --csv fil
 - [GitHub Releases](https://github.com/sutchan/tessera-disk-analyzer/releases)
 - [项目展示页](https://tessera.appti.cn)
 - [Issue 追踪](https://github.com/sutchan/tessera-disk-analyzer/issues)
-- [安全政策](SECURITY.md)
+- [安全政策](.github/SECURITY.md)
 - [CHANGELOG](CHANGELOG.md)
 - [CITATION.cff](CITATION.cff)
 - [llms.txt](llms.txt)
 
 ## 贡献、行为准则与许可证
 
-- [贡献指南](CONTRIBUTING.md)
-- [行为准则](CODE_OF_CONDUCT.md)
-- [安全政策](SECURITY.md)
+- [贡献指南](.github/CONTRIBUTING.md)
+- [行为准则](.github/CODE_OF_CONDUCT.md)
+- [安全政策](.github/SECURITY.md)
 
 MIT，见 [LICENSE](LICENSE)。
 

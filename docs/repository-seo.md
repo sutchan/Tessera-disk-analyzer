@@ -260,7 +260,7 @@ Release 是下载页，也是生成式引擎常引用的“最新版本事实源
 
 - 仓库 Description 长度、Topics 数量、Wiki 开关；
 - 中英文 README 的 H1/H2/H3 数量、FAQ、项目事实表、图片 alt；
-- `CITATION.cff`、`llms.txt`、LICENSE、CONTRIBUTING、CODE_OF_CONDUCT；
+- `CITATION.cff`、`llms.txt`、LICENSE（仓库根目录）；`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`（`.github/` 目录）；
 - Release body 长度、结构化小标题数、资产数；
 - GitHub 页面 title/description/OG image；
 - Wiki 页面数；

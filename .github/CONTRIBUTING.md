@@ -23,9 +23,9 @@ cargo build --release
 
 Keep changes focused. If behavior, CLI flags, storage formats, or documented limits change, update both READMEs and the relevant files under `docs/`. The task source of truth is `docs/tasks.md`; completed work moves to `docs/tasks-done.md`.
 
-Public-facing metadata is part of the product: keep the GitHub description, topics, README structure, FAQ, `CITATION.cff`, `llms.txt`, Wiki and release notes consistent with the current documentation. The Wiki source lives in `docs/wiki/`; update it together with README changes. Run `python scripts/repo_seo_audit.py --baseline docs/repository-seo-baseline.json --json-out docs/repository-seo-audit.json` when changing repository positioning or public metadata; see [docs/repository-seo.md](docs/repository-seo.md).
+Public-facing metadata is part of the product: keep the GitHub description, topics, README structure, FAQ, `CITATION.cff`, `llms.txt`, Wiki and release notes consistent with the current documentation. The Wiki source lives in `docs/wiki/`; update it together with README changes. Run `python scripts/repo_seo_audit.py --baseline docs/repository-seo-baseline.json --json-out docs/repository-seo-audit.json` when changing repository positioning or public metadata; see [docs/repository-seo.md](../docs/repository-seo.md).
 
-Version work is the exception: edit only the root `VERSION`, derive the remaining current-version surfaces, and run the version consistency check. Never hand-edit `Cargo.toml`, README, showcase or specification versions to match. See [docs/versioning.md](docs/versioning.md).
+Version work is the exception: edit only the root `VERSION`, derive the remaining current-version surfaces, and run the version consistency check. Never hand-edit `Cargo.toml`, README, showcase or specification versions to match. See [docs/versioning.md](../docs/versioning.md).
 
 ## Commits and pull requests
 

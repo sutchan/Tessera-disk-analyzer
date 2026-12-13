@@ -202,16 +202,16 @@ Confirm Rust 1.95 or newer and install the platform prerequisites. Missing Linux
 - [GitHub Releases](https://github.com/sutchan/tessera-disk-analyzer/releases)
 - [Project showcase](https://tessera.appti.cn)
 - [Issue tracker](https://github.com/sutchan/tessera-disk-analyzer/issues)
-- [Security policy](../SECURITY.md)
+- [Security policy](../.github/SECURITY.md)
 - [CHANGELOG](../CHANGELOG.md)
 - [CITATION.cff](../CITATION.cff)
 - [llms.txt](../llms.txt)
 
 ## Contributing, code of conduct and licence
 
-- [Contributing](../CONTRIBUTING.md)
-- [Code of Conduct](../CODE_OF_CONDUCT.md)
-- [Security policy](../SECURITY.md)
+- [Contributing](../.github/CONTRIBUTING.md)
+- [Code of Conduct](../.github/CODE_OF_CONDUCT.md)
+- [Security policy](../.github/SECURITY.md)
 
 MIT — see [LICENSE](../LICENSE).
 

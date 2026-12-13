@@ -32,6 +32,10 @@ All notable changes to Tessera are recorded here. The format follows
   parallelism) are named and moved to `src/scanner/consts.rs`; the snapshot
   category mapping now reuses the model's canonical `category_index` instead of
   keeping a second match in the cache codec.
+- Repository governance docs (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
+  `SECURITY.md`) moved from the repo root into `.github/`; README, English
+  README, Wiki source and the repository SEO audit path checks follow the new
+  location. No behavior change.
 
 ### Fixed
 

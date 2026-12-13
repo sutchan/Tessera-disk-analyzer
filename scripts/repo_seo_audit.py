@@ -416,8 +416,8 @@ def main() -> int:
             "citation_cff": (root / "CITATION.cff").is_file(),
             "llms_txt": (root / "llms.txt").is_file(),
             "license": (root / "LICENSE").is_file(),
-            "contributing": (root / "CONTRIBUTING.md").is_file(),
-            "code_of_conduct": (root / "CODE_OF_CONDUCT.md").is_file(),
+            "contributing": (root / ".github" / "CONTRIBUTING.md").is_file(),
+            "code_of_conduct": (root / ".github" / "CODE_OF_CONDUCT.md").is_file(),
         },
         "release": {
             "tag": release.get("tag_name"),
