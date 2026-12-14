@@ -1,6 +1,6 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-14 22:03（Asia/Shanghai）
+> 最后更新：2026-12-14 22:38（Asia/Shanghai）
 
 ## 2026-12-14
 
@@ -29,6 +29,7 @@
 - [x] **签名与公证钩子**：Windows `signtool`（RFC 3161 时间戳）、macOS `codesign` + `notarytool` 均以 GitHub Secrets 为条件启用，缺失时产出未签名产物并在日志中明示，不做隐式降级；凭据只经环境变量进入构建进程。
 - [x] **本地验证**：MSI 以 WiX v3.14 构建成功（3,362,816 字节，candle/light 零告警），`msiexec /a` 行政解包退出码 0，`tessera.exe`、`tessera-cli.exe`、`LICENSE` 三件套齐全，两个二进制 MD5 与构建产物一致；DEB 反解出三个 ar 成员，control 字段完整，`/usr/bin/*` 权限 0755、资源 0644。
 - [x] **CI 首轮实测与修正**：首轮 CI（`9c6501d`）与 Release 手动触发中，**Linux DEB 路径在两处均全绿**（构建 + `dpkg-deb --info` / `--contents` 校验）；Windows MSI 步骤失败——Runner 控制台默认非 UTF-8，脚本打印中文触发 `UnicodeEncodeError: 'charmap' codec can't encode characters`，已修：脚本启动时把标准输出切到 UTF-8（`errors=replace`），工作流补 `PYTHONIOENCODING=utf-8` 兜底，并用 `PYTHONIOENCODING=cp1252` 在本地复现原故障环境验证修复。另发现 Git Bash 只提供 `sha256sum`、不提供 `shasum`，校验和步骤改为按可用性二选一，避免 Windows 作业在 MSI 修复后才暴露的第二个隐患。
+- [x] **CI 收口（22:32）**：CI run `49308026370` 与 Release 手动触发 run `49308058680` 均 success，`installer` 矩阵三个平台全绿——Windows `Build MSI` + `Checksums`、Linux `Build DEB` + `Verify DEB`、macOS `Build DMG` 均成功，`publish` 作业亦 success（手动触发不创建 Release）。下载产物实测：macOS DMG 3,461,798 B，`koly` 签名有效、附带 `.sha256` 与文件摘要逐字节一致；Linux DEB 的 ar 三成员结构正确，`md5sums` 覆盖全部 10 个数据文件且摘要逐条校验一致。
 - [x] **门禁与文档**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test --all-targets`（66 lib + 27 GUI + 10 CLI = 103 项）全通过，全部 Rust 源文件 ≤200 行；打包脚本按 200 行规则拆分为 `build_msi.py` + `msi_support.py`、`build_deb.py` + `deb_format.py`；DEB 的 `md5sums` 原先漏掉 `/usr/share/doc/tessera/copyright`，已修正为覆盖全部 10 个数据文件且摘要逐条校验一致；`pyyaml` 解析 `CITATION.cff` 通过；新增 `docs/installer.md` 并登记进 `docs/README.md` 索引，`docs/repository-seo.md` 补记 Wiki 与社交预览的实测结论，CHANGELOG 记录 Added / Changed。按 `docs/versioning.md`，新增打包能力但不改变发布身份，版本保持 `0.4.4`，未打 tag、未发 Release。
 
 ### 任务板状态日志（从 tasks.md 迁移）

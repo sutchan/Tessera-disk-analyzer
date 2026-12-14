@@ -1,7 +1,7 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-14 22:03（Asia/Shanghai）
+> 最后更新：2026-12-14 22:35（Asia/Shanghai）
 
 ## 进行中
 
@@ -21,9 +21,14 @@
   - 复核（2026-12-14 21:45）：维持 P2 暂缓；本环境仍无 `signtool` / `osslsigncode`、`hdiutil` / `create-dmg`、`dpkg-deb`、WiX、Docker，也无代码签名证书与 Apple 公证凭据，无法构建、签名、公证与验收，不作完成标记。
   - 进展（2026-12-14 22:03）：本机缺 WiX 与 macOS 工具链，但 **CI 即三平台打包链**，故改为落地打包流水线：新增 `packaging/wix/main.wxs`（WiX v3 定义，固定 UpgradeCode 与组件 GUID、开始菜单快捷方式）、`scripts/build_msi.py`（可选 `signtool` 签名）、`scripts/build_deb.py`（纯 Python ar 打包，本地与 CI 产出一致）、`scripts/build_dmg.sh`（app bundle + `iconutil` + `hdiutil`，可选 `codesign` 与 `notarytool` 公证）。`release.yml` 新增 `installer` 矩阵作业并把 MSI/DEB/DMG 随 Release 一起发布，安装包失败不阻断免安装包发布；`ci.yml` 在既有 release 构建后顺带重建 MSI 与 DEB 做回归校验。规范见 `docs/installer.md`。
   - 本地验证（2026-12-14 22:03）：MSI 以 WiX v3.14 构建成功（3,362,816 B，零告警），`msiexec /a` 行政解包退出码 0，`tessera.exe` / `tessera-cli.exe` / `LICENSE` 三件套齐全，两个二进制哈希与构建产物逐字节一致；DEB ar 结构为 `debian-binary` / `control.tar.gz` / `data.tar.gz`，control 字段完整，文件树权限正确（`/usr/bin/*` 0755、资源 0644）；`cargo fmt` / `clippy -D warnings` / 103 项测试全通过。
+  - CI 验证（2026-12-14 22:32）：CI run `49308026370` 与 Release 手动触发 run `49308058680` 均 **success**；`installer` 矩阵三个平台全绿——Windows 的 `Build MSI` + `Checksums`、Linux 的 `Build DEB` + `Verify DEB`（`dpkg-deb --info` / `--contents`）、macOS 的 `Build DMG` 均成功。产物实测：macOS DMG 3,461,798 B，`koly` 签名有效、SHA256 与 `.sha256` 文件逐字节一致；Linux DEB 的 ar 三成员与 `md5sums` 覆盖全部 10 个数据文件且摘要逐条校验一致。
   - 剩余项：① Windows 代码签名（`signtool` + RFC 3161 时间戳）；② macOS `codesign` 与 `notarytool` 公证装订；③ DEB 维护者邮箱占位需替换为真实地址。三项均依赖外部凭据，脚本与 CI 已就位，凭据到位即启用。
   - 解除阻塞条件：仓库 Secrets 提供 `WINDOWS_CERTIFICATE_B64` / `WINDOWS_CERTIFICATE_PASSWORD`，以及 `APPLE_CERT_P12_BASE64` / `APPLE_CERT_PASSWORD` / `APPLE_ID` / `APPLE_TEAM_ID` / `APPLE_APP_SPECIFIC_PASSWORD`。
   - 退出条件：产出经签名 / 公证的 MSI、DMG、DEB，上传 Release 并完成安装冒烟后，方可标记完成并迁入 [tasks-done.md](tasks-done.md)。
+
+### P3 — 可自行推进
+
+- [ ] **eframe 0.38 升级适配**：Dependabot PR #5 把 `eframe` 从 0.37 提到 0.38，但 egui 0.38 有破坏性 API 变更——`ColorImage::size` 由字段变为方法、`pixels` 字段改为私有，导致 `src/app/help.rs:118` 的 `save_png` 编译失败（`E0615` / `E0616`），CI 在三个平台的 Lints 步骤均红。需改用新的像素访问接口（如 `as_raw`），并按 `docs/versioning.md` 判断是否随之切版本。优先级：P3（依赖升级阻塞，非功能缺陷）。
 
 ## 已完成
 
