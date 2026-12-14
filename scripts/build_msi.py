@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import tempfile
 from pathlib import Path
 
@@ -35,6 +36,19 @@ from msi_support import (
     stage_payload,
     write_license_rtf,
 )
+
+
+def use_utf8_console() -> None:
+    """把标准输出切到 UTF-8。
+
+    Windows 控制台默认编码可能是 cp936/cp1252，直接打印中文会抛
+    UnicodeEncodeError；CI Runner 上尤其明显。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+
 
 
 def build_msi(args: argparse.Namespace) -> Path:
@@ -95,6 +109,7 @@ def build_msi(args: argparse.Namespace) -> Path:
 
 
 def main() -> None:
+    use_utf8_console()
     parser = argparse.ArgumentParser(description="构建 Tessera Windows MSI 安装包")
     parser.add_argument("--bin-dir", required=True, help="已构建二进制目录")
     parser.add_argument("--version", required=True, help="语义版本号，例如 0.4.4")

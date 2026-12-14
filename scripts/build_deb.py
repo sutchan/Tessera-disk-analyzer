@@ -17,6 +17,7 @@ DEB 结构为标准 ar 归档：
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 from deb_format import (
@@ -28,6 +29,15 @@ from deb_format import (
     collect_payload,
     md5sums_text,
 )
+
+
+def use_utf8_console() -> None:
+    """把标准输出切到 UTF-8，避免在非 UTF-8 控制台上打印中文报错。"""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+
 
 
 def build_deb(args: argparse.Namespace) -> Path:
@@ -55,6 +65,7 @@ def build_deb(args: argparse.Namespace) -> Path:
 
 
 def main() -> None:
+    use_utf8_console()
     parser = argparse.ArgumentParser(description="构建 Tessera Linux DEB 安装包")
     parser.add_argument("--bin-dir", required=True, help="已构建二进制目录")
     parser.add_argument("--version", required=True, help="语义版本号，例如 0.4.4")
