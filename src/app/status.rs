@@ -1,12 +1,31 @@
 use super::*;
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use eframe::egui::{self, RichText};
 
 use tessera::format::{human_count, human_duration, human_size};
 
 use crate::ui::text::fit;
+
+/// Initial status for a start path that does not exist.
+pub(super) fn missing_path_status(
+    lang: tessera::i18n::Lang,
+    start_path: &Option<std::path::PathBuf>,
+) -> Option<(String, Instant)> {
+    if start_path.as_ref().is_some_and(|path| !path.exists()) {
+        Some((
+            lang.t(
+                "That path does not exist — pick another folder.",
+                "该路径不存在，请选择其他文件夹。",
+            )
+            .to_string(),
+            Instant::now(),
+        ))
+    } else {
+        None
+    }
+}
 
 impl App {
     pub(crate) fn draw_status(&mut self, ui: &mut egui::Ui) {

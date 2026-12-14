@@ -85,6 +85,7 @@ impl eframe::App for App {
         }
 
         self.poll_scanner(&ctx);
+        self.poll_snapshot();
         if let Some(path) = self.pending_scan.take() {
             self.start_scan(&ctx, path);
         }

@@ -58,6 +58,8 @@ pub struct App {
     pub cache: Vec<(PathBuf, Tree)>,
     /// Whether the on-disk snapshot from a previous session exists.
     pub snapshot_available: bool,
+    /// Background snapshot writer; polled each frame so disk I/O never blocks UI.
+    pub(crate) pending_snapshot: Option<std::thread::JoinHandle<std::io::Result<u64>>>,
 
     pub disks: Vec<DiskInfo>,
     pub picker_open: bool,
@@ -123,12 +125,13 @@ impl App {
             frame_cache: FrameCache::default(),
             cache: Vec::new(),
             snapshot_available: tessera::cache::default_path().exists(),
+            pending_snapshot: None,
             disks: DiskInfo::list(),
             picker_open: false,
             picker: Picker::new(&start_dir, lang),
             export: None,
             help_open: false,
-            status: missing_path_status(lang, &start_path),
+            status: super::status::missing_path_status(lang, &start_path),
             frames: 0,
             #[cfg(feature = "screenshot")]
             shot: shot_path.map(|path| ShotState {

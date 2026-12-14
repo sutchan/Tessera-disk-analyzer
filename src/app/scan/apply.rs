@@ -59,11 +59,9 @@ impl App {
         let size = scanned.total_size();
         let files = scanned.total_files();
 
-        let snapshot_error = if cancelled {
-            None
-        } else {
-            self.save_snapshot().err()
-        };
+        if !cancelled {
+            self.save_snapshot();
+        }
         let mut message = match self.lang {
             Lang::En => format!(
                 "Scanned {} — {} in {} files ({})",
@@ -85,13 +83,6 @@ impl App {
                 " · stopped early, figures are partial",
                 " · 已提前停止，数据不完整",
             ));
-        }
-        if let Some(err) = snapshot_error {
-            let suffix = match self.lang {
-                Lang::En => format!(" · snapshot not saved: {err}"),
-                Lang::ZhCn => format!(" · 快照未保存：{err}"),
-            };
-            message.push_str(&suffix);
         }
         self.status = Some((message, Instant::now()));
     }

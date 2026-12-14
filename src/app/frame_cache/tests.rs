@@ -50,6 +50,36 @@ fn totals_are_cached_until_generation_changes() {
 }
 
 #[test]
+fn stable_content_version_survives_preview_refresh_ticks() {
+    let tree = tree();
+    let mut cache = FrameCache::default();
+    let mut view = View::new(0);
+    let content_version = 3u64;
+
+    let totals = cache.category_totals(&tree, content_version);
+    let (rows, _) = cache.children(&tree, &view, content_version);
+    let first_weight = rows[0].weight;
+
+    // A live preview installs a fresh shallow tree every 260 ms. Those ticks
+    // advance the display generation but not the content version, so the
+    // expensive whole-tree walks must stay cached.
+    for preview_generation in 4..40u64 {
+        assert_eq!(cache.category_totals(&tree, content_version), totals);
+        let (rows, _) = cache.children(&tree, &view, content_version);
+        assert_eq!(rows[0].weight, first_weight);
+        assert_ne!(preview_generation, content_version);
+    }
+
+    // A real content change recomputes once.
+    let mut changed = tree();
+    changed.nodes[3].size = 777;
+    assert_eq!(
+        cache.category_totals(&changed, content_version + 1),
+        [777, 0, 0, 0, 0, 100, 0, 0, 50]
+    );
+}
+
+#[test]
 fn children_are_cached_by_generation_focus_and_filter() {
     let mut tree = tree();
     let mut cache = FrameCache::default();

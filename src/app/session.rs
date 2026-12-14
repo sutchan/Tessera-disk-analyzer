@@ -7,20 +7,37 @@ use tessera::format::human_size;
 use crate::ui::text::shorten;
 
 impl App {
-    pub(crate) fn save_snapshot(&mut self) -> std::io::Result<()> {
+    pub(crate) fn save_snapshot(&mut self) {
         if self.tree_is_preview {
-            return Ok(());
+            return;
         }
         let path = tessera::cache::default_path();
         let Some(tree) = &self.tree else {
-            return Ok(());
+            return;
         };
         if tree.cancelled {
-            return Ok(());
+            return;
         }
-        tessera::cache::save(tree, &path)?;
-        self.snapshot_available = true;
-        Ok(())
+        // Serialize on a worker: a large tree can take long enough to write
+        // that doing it inline after a scan would stall the UI thread.
+        let tree = tree.clone();
+        self.pending_snapshot = Some(std::thread::spawn(move || tessera::cache::save(&tree, &path)));
+    }
+
+    /// Collects the background snapshot result without blocking the UI.
+    pub(crate) fn poll_snapshot(&mut self) {
+        let Some(handle) = self.pending_snapshot.take() else {
+            return;
+        };
+        if !handle.is_finished() {
+            self.pending_snapshot = Some(handle);
+            return;
+        }
+        match handle.join() {
+            Ok(Ok(_)) => self.snapshot_available = true,
+            Ok(Err(err)) => self.set_status(format!("Could not save the scan snapshot: {err}")),
+            Err(_) => self.set_status("The snapshot writer stopped unexpectedly."),
+        }
     }
 
     fn stop_current_scan(&mut self) {
