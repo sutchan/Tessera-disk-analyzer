@@ -75,12 +75,12 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
                 });
         });
 
-    if let Some(reveal) = header_action {
-        app.file_manager(focus, reveal);
+    if let Some(action) = header_action {
+        app.file_manager(focus, action);
     }
     if let Some((id, zoom)) = child_action {
         if zoom {
-            app.reveal(id);
+            app.reveal_in_tree(id);
         } else {
             app.views[app.active].selected = Some(id);
             if let Some(tree) = &app.tree {
@@ -91,6 +91,6 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
         }
     }
     if let Some(id) = file_action {
-        app.reveal(id);
+        app.reveal_in_tree(id);
     }
 }

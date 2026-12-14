@@ -54,10 +54,11 @@ pub(super) struct SidebarActions {
 }
 
 pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
-    // 侧栏统计只随树内容变化，按 generation 缓存，避免每帧遍历整棵树。
+    // 侧栏统计只随树内容变化，按 tree_version 缓存：预览每 260ms 刷新时
+    // 不重复遍历整棵树，仅在换根或完整结果安装时重算。
     let summary = match app.tree.as_ref() {
         Some(tree) => {
-            let totals = app.frame_cache.category_totals(tree, app.generation);
+            let totals = app.frame_cache.category_totals(tree, app.tree_version);
             Some(ScanSummary {
                 root: tree.root_path.display().to_string(),
                 size: tree.total_size(),

@@ -112,7 +112,9 @@ impl App {
     }
 
     pub(crate) fn install_tree(&mut self, tree: Tree) {
-        self.generation += 1;
+        // A complete tree is a content change, so both versions advance.
+        self.generation = self.generation.saturating_add(1);
+        self.tree_version = self.tree_version.saturating_add(1);
         let root = tree.root;
         let default_depth = self.settings.default_depth;
         let previous = self.tree.take();

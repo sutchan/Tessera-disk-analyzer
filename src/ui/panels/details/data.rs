@@ -36,7 +36,7 @@ pub(super) fn build(app: &mut App) -> Option<DetailsData> {
     let node = tree.node(focus);
     let (rows, child_total) = app
         .frame_cache
-        .children(tree, &app.views[active], app.generation);
+        .children(tree, &app.views[active], app.tree_version);
     let children: Vec<(NodeId, String, u64, Color32, bool)> = rows
         .iter()
         .map(|row| {

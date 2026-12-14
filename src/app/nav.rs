@@ -131,7 +131,10 @@ impl App {
     }
 
     pub(crate) fn ensure_filtered(&mut self, index: usize) {
-        let generation = self.generation;
+        // Filter weights only change with tree content, not with the preview
+        // refresh cadence; keying on `tree_version` avoids a full-tree walk
+        // every 260 ms while a large scan is still running.
+        let generation = self.tree_version;
         let Some(tree) = &self.tree else {
             return;
         };

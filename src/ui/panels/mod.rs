@@ -5,6 +5,7 @@ mod details;
 mod sidebar;
 mod toolbar;
 mod toolbar_actions;
+mod toolbar_metrics;
 mod toolbar_export;
 
 pub use bars::{breadcrumbs, filter_bar};

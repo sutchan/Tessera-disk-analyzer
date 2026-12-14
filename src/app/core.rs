@@ -33,7 +33,10 @@ pub struct App {
     /// The tree currently shown is a shallow preview from a running scanner.
     pub tree_is_preview: bool,
     pub last_preview: Instant,
+    /// Preview refresh version (drives cheap, bounded layout).
     pub generation: u64,
+    /// Tree content version (keys expensive whole-tree derived caches).
+    pub tree_version: u64,
 
     pub views: Vec<View>,
     pub active: usize,
@@ -104,6 +107,7 @@ impl App {
             tree_is_preview: false,
             last_preview: Instant::now(),
             generation: 0,
+            tree_version: 0,
             views: (0..layout.count())
                 .map(|_| View::new_with_depth(0, default_depth))
                 .collect(),
@@ -124,20 +128,7 @@ impl App {
             picker: Picker::new(&start_dir, lang),
             export: None,
             help_open: false,
-            status: if start_path.is_some()
-                && !start_path.as_ref().map(|p| p.exists()).unwrap_or(false)
-            {
-                Some((
-                    lang.t(
-                        "That path does not exist — pick another folder.",
-                        "该路径不存在，请选择其他文件夹。",
-                    )
-                    .to_string(),
-                    Instant::now(),
-                ))
-            } else {
-                None
-            },
+            status: missing_path_status(lang, &start_path),
             frames: 0,
             #[cfg(feature = "screenshot")]
             shot: shot_path.map(|path| ShotState {

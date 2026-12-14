@@ -3,11 +3,12 @@ use eframe::egui::{self, RichText};
 use crate::app::{App, ViewLayout};
 
 use super::{toolbar_actions, toolbar_export};
+use super::toolbar_metrics as m;
 
 pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
     egui::Panel::top("toolbar")
-        .exact_size(46.0)
+        .exact_size(m::HEIGHT)
         .frame(
             egui::Frame::NONE
                 .fill(palette.panel)
@@ -20,7 +21,7 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
         )
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                if ui.available_width() >= 1040.0 {
+                if ui.available_width() >= m::FULL_BRAND_MIN_WIDTH {
                     let mark = ui
                         .push_id("toolbar-brand-mark", |ui| {
                             crate::ui::brand::app_icon(ui, 20.0)
@@ -62,10 +63,11 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 ui.add_space(6.0);
 
                 let scanning = app.scanner.is_some();
-                let buttons_width = 450.0;
-                let input_width = (ui.available_width() - buttons_width).clamp(112.0, 720.0);
+                let buttons_width = m::BUTTONS_WIDTH;
+                let input_width = (ui.available_width() - buttons_width)
+                    .clamp(m::INPUT_MIN_WIDTH, m::INPUT_MAX_WIDTH);
                 let response = ui.add_sized(
-                    [input_width, 24.0],
+                    [input_width, m::ROW_HEIGHT],
                     egui::TextEdit::singleline(&mut app.path_input)
                         .id_salt("scan-path-input")
                         .hint_text(app.lang.t("Folder or file to scan", "要扫描的文件夹或文件"))
@@ -76,7 +78,7 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 let primary = if scanning {
                     ui.push_id("toolbar-stop", |ui| {
                         ui.add_sized(
-                            [58.0, 24.0],
+                            [m::PRIMARY_BUTTON_WIDTH, m::ROW_HEIGHT],
                             egui::Button::new(
                                 RichText::new(app.lang.t("Stop", "停止")).color(palette.error),
                             )
@@ -89,7 +91,7 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 } else {
                     ui.push_id("toolbar-scan", |ui| {
                         ui.add_sized(
-                            [58.0, 24.0],
+                            [m::PRIMARY_BUTTON_WIDTH, m::ROW_HEIGHT],
                             egui::Button::new(
                                 RichText::new(app.lang.t("Scan", "扫描"))
                                     .strong()
