@@ -26,6 +26,13 @@ pub use core::App;
 pub use settings::Settings;
 pub use state::{DiskInfo, LayoutKey, View, ViewLayout};
 
+/// Which OS file-manager operation a details-panel button requested.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FileManagerAction {
+    Select,
+    OpenContainer,
+}
+
 pub fn run(
     start_path: Option<PathBuf>,
     shot_path: Option<PathBuf>,

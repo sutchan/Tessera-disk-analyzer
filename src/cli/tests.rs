@@ -93,3 +93,30 @@ fn missing_option_value_is_reported() {
         .unwrap_err()
         .contains("--top needs a value"));
 }
+
+#[test]
+fn cancelled_scan_still_exports_a_partial_tree() {
+    // Mirrors the CLI interrupt path: flipping the flag then joining produces
+    // a `cancelled` tree that the report writers can consume.
+    let root = std::env::temp_dir().join(format!("tessera-cli-cancel-{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&root);
+    std::fs::write(root.join("payload.txt"), b"x".repeat(4096)).unwrap();
+
+    let mut opts = tessera::scanner::ScanOptions::new(&root);
+    opts.threads = Some(1);
+    let scanner = tessera::scanner::Scanner::start(opts).unwrap();
+    scanner.cancel();
+    let result = scanner.join().expect("cancelled scan yields a result");
+    assert!(result.tree.cancelled, "tree must be marked cancelled");
+
+    let json = root.join("partial.json");
+    tessera::export::write_json(
+        &result.tree,
+        &json,
+        tessera::export::ExportOptions::default(),
+    )
+    .unwrap();
+    let text = std::fs::read_to_string(&json).unwrap();
+    assert!(text.contains("\"cancelled\": true"));
+    let _ = std::fs::remove_dir_all(&root);
+}

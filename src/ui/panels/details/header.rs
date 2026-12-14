@@ -7,8 +7,11 @@ use crate::ui::treemap_view::packed;
 
 use super::DetailsData;
 
-/// Returns `Some(reveal)` when a file-manager button was pressed.
-pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<bool> {
+/// Returns the requested OS file-manager action when a button was pressed.
+pub(super) fn show(
+    ui: &mut egui::Ui,
+    data: &DetailsData,
+) -> Option<crate::app::FileManagerAction> {
     let palette = data.palette;
     ui.label(
         RichText::new(shorten(&data.focus_name, 34))
@@ -83,7 +86,7 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<bool> {
             ))
             .clicked()
         {
-            action = Some(true);
+            action = Some(crate::app::FileManagerAction::Select);
         }
         if ui
             .push_id("details-open-folder", |ui| {
@@ -93,7 +96,7 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<bool> {
             .on_hover_text(data.lang.t("Open the containing folder", "打开所在文件夹"))
             .clicked()
         {
-            action = Some(false);
+            action = Some(crate::app::FileManagerAction::OpenContainer);
         }
     });
     action

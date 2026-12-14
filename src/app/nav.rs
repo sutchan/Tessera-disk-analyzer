@@ -58,7 +58,9 @@ impl App {
         }
     }
 
-    pub fn reveal(&mut self, id: NodeId) {
+    /// Moves the tree focus/selection to a node ("reveal in tree"). Distinct
+    /// from [`App::file_manager`], which asks the OS shell to select/open it.
+    pub fn reveal_in_tree(&mut self, id: NodeId) {
         let Some(tree) = &self.tree else { return };
         if (id as usize) >= tree.nodes.len() {
             return;
@@ -76,9 +78,9 @@ impl App {
         self.focus_node(id);
     }
 
-    /// Hands the node over to the platform file manager: either selects it
-    /// (`reveal`) or opens the containing folder.
-    pub fn file_manager(&mut self, id: NodeId, reveal: bool) {
+    /// Hands the node over to the platform file manager: either selects it or
+    /// opens the containing folder.
+    pub fn file_manager(&mut self, id: NodeId, action: FileManagerAction) {
         let Some(tree) = &self.tree else { return };
         if (id as usize) >= tree.nodes.len() {
             return;
@@ -86,16 +88,18 @@ impl App {
         let path = tree.path_of(id);
         let is_dir = tree.node(id).is_dir();
         let lang = self.lang;
-        let outcome = if reveal {
-            tessera::shell::reveal(&path)
-        } else {
-            tessera::shell::open_container(&path, is_dir)
+        let outcome = match action {
+            FileManagerAction::Select => tessera::shell::reveal(&path),
+            FileManagerAction::OpenContainer => tessera::shell::open_container(&path, is_dir),
         };
         match outcome {
-            Ok(()) => self.set_status(if reveal {
-                lang.t("Revealed in the file manager.", "已在文件管理器中定位。")
-            } else {
-                lang.t("Opened the containing folder.", "已打开所在文件夹。")
+            Ok(()) => self.set_status(match action {
+                FileManagerAction::Select => {
+                    lang.t("Revealed in the file manager.", "已在文件管理器中定位。")
+                }
+                FileManagerAction::OpenContainer => {
+                    lang.t("Opened the containing folder.", "已打开所在文件夹。")
+                }
             }),
             Err(err) => {
                 let message = match lang {
