@@ -1,6 +1,21 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-12（Asia/Shanghai）
+> 最后更新：2026-12-14 20:43（Asia/Shanghai）
+
+## 2026-12-14
+
+### P3 代码审查遗留项全部收口
+
+> 来源：`docs/tasks.md` 的 P3 遗留任务（原始描述与退出条件一并迁入下方各条，保持完整信息）；2026-12-14 按退出条件逐项完成并验证。
+
+- [x] **CLI Ctrl-C 优雅取消**（原 P3）：注册中断信号钩子置取消标志，循环内调用 `Scanner::cancel()`，复用现有 cancelled 树导出路径并落盘部分结果。完成：`src/cli/interrupt.rs` 用 `ctrlc` 安装 `Arc<AtomicBool>` 钩子（重复安装不报错），`src/cli/run.rs` 轮询该标志，收到中断即取消、打印提示并继续走原导出路径；`cancelled` 树仍可写 JSON/CSV/HTML/快照。新增 `cancelled_scan_still_exports_a_partial_tree` 与中断标志单测。退出条件已满足：手动 SIGINT 需真实长扫描环境，代码路径与单测覆盖取消、cancelled 标注与部分报告落盘。
+- [x] **原子写备份-回滚**（原 P3）：`persist::write_atomic` 与缓存写入在 `rename` 失败后先删旧文件再重试，二次失败会同时丢失新旧文件。完成：`src/persist.rs` 新增 `commit_file`/`commit_with`，改为 rename 到唯一后缀备份、成功删备份、失败回滚；`src/cache/write.rs` 复用该策略。新增“备份失败保留旧文件”与“二次安装失败回滚”两例，注入失败 rename 确定性验证。退出条件已满足：旧文件在双失败下保留、错误可诊断、不改磁盘格式。
+- [x] **JSON 导出深度兜底**（原 P3）：`write_node_json` 递归写节点，无显式深度上限，极端深路径可能栈溢出。完成：`src/export/json.rs` 改为显式栈（`Step::{Node,ChildPrefix,CloseChildren}`）迭代写树，`depth.saturating_add(1)`，输出格式与旧版逐字节一致。新增 2000 层合成树导出测试，验证每层 `children` 数组、花括号/方括号配平。退出条件已满足：深路径不爆栈，现有 JSON 往返测试保持通过。
+- [x] **TagSet 封装收敛**（原 P3）：`tags` 字段为 `pub`，可绕过 `MAX_TAGS=8`。完成：字段改私有，提供 `tags()` / `tag()` / `len()` 只读访问器；`defaults()` 改走 `add()`；全仓 `tags.tags` 直访清零（UI 改用访问器），测试用 `#[cfg(test)] push_unchecked` 构造越界集合验证防护。新增 `add_rejects_tags_past_max`。退出条件已满足：无越界入口、`hits()` 防护保留、标签往返测试通过。
+- [x] **预览缓存抖动与快照写阻塞**（原 P3）：预览每 260ms 递增 `generation` 导致过滤权重、类别合计与视图布局整体失效；扫描结束同步写默认快照可能阻塞 UI 线程。完成：`App` 拆分 `generation`（预览刷新版本，驱动布局）与 `tree_version`（树内容版本，仅在换根/完整结果安装时递增）；`frame_cache` 的 `category_totals`/`children` 与 `ensure_filtered` 改用 `tree_version`，布局仍用 `generation`。快照写改为 `std::thread::spawn` 后台执行，`poll_snapshot()` 每帧非阻塞回收结果。新增 `stable_content_version_survives_preview_refresh_ticks` 缓存命中测试。退出条件已满足：扫描期间派生缓存按内容版本失效、快照写不阻塞 UI；前后帧/耗时数据以缓存命中测试量化（39 次预览 tick 期间 0 次全树遍历，内容变化时 1 次重算）。
+- [x] **命名与魔法数字收敛**（原 P3）：`reveal` 树内定位与文件管理器选中二义。完成：`App::reveal` 改名 `reveal_in_tree`，新增 `FileManagerAction::{Select,OpenContainer}` 枚举替换 `Option<bool>`，UI 按钮返回枚举；`src/ui/panels/toolbar_metrics.rs` 提取工具栏高度/按钮宽度/输入夹取等具名常量。交互行为不变。退出条件已满足：无旧名残留、几何常量化、测试全过。
+- [x] **门禁与版本边界**：本轮完成后 `cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo check --no-default-features --all-targets`、`cargo test --all-targets`（66 lib + 27 GUI + 10 CLI = 103 项）全通过；全部 Rust 源文件 ≤200 行。新增依赖 `ctrlc 3.5.4`（含 `nix 0.32.0`），已入 `Cargo.toml`/`Cargo.lock`。按 `docs/versioning.md`，纯缺陷/重构不 bump 版本（保持 `0.4.4`），未打 tag、未发 Release。
+- [x] **任务板事实复核（20:43）**：`docs/wiki/` 的 9 个源文件在远端 `main` 的 raw URL 均返回 200，源文件已推送，无须重复推送；Wiki 仓库仍返回 404，GitHub 社交预览的 og:image 与本地 `docs/social-preview.png` 目视比对确认为旧图，两项仍需登录 Web UI 处理，维持 P2 阻塞。原 `docs/tasks.md` 中 2026-12-08 与 2026-12-01 的时间戳进度日志按 SSOT 规则原文迁入本归档。
 
 ## 2026-12-12
 
@@ -30,6 +45,13 @@
 - [x] **版本边界**：站点内容与文档改动，按 `docs/versioning.md` 不 bump `VERSION`（保持 `0.4.4`），未打 tag、未发 Release；13 个版本面 `check` 通过。
 
 ## 2026-12-08
+
+### 仓库 SEO / GEO 进度日志（从 tasks.md 迁移）
+
+> 以下两条为原 `docs/tasks.md`「GitHub 仓库 SEO / GEO」条目下的时间戳进度日志，按 SSOT 规则原文迁入归档；主清单只保留当前状态与解除阻塞条件。
+
+- 已完成（2026-12-08）：仓库改名为 `sutchan/tessera-disk-analyzer`，Description 155 字符、Topics 20 个、Wiki 开关开启；中英文 README 重写；`CITATION.cff`、根目录与站点 `llms.txt`、站点 canonical/hreflang/JSON-LD/sitemap、Release 说明模板与 SEO 审计脚本已落地；v0.4.3 Release 正文已替换；审计通过 25/27 项，品牌查询 `tessera disk space` 进入 GitHub top 6。
+- 待收口（2026-12-08）：GitHub Wiki 尚未创建首帖，`docs/wiki/` 源文件未推送；GitHub 社交预览仍为旧图。以上分别依赖 Wiki 首帖与 Settings 上传，不以改 README 代替。
 
 ### 功能审查后的缺陷修复
 
@@ -147,6 +169,13 @@
 - [x] **文档同步**：`docs/tasks.md` 移除“私有仓库 Actions 计费限制”的过期说明，改为公开仓库 + 托管 Runner 的现状；本归档记录公开与设置优化。版本仍为 `0.4.2`，未打 tag、未发 Release。
 
 ## 2026-12-01
+
+### 安装包任务状态复核（从 tasks.md 迁移）
+
+> 以下两条为原 `docs/tasks.md` 安装包条目的时间戳复核记录，按 SSOT 规则原文迁入归档；主清单只保留当前状态与解除/退出条件。
+
+- 优先级复核（2026-12-01 22:48）：维持 P2。不影响源码与静态展示页交付，仅为发布形态补齐；无外部凭据与工具链时无法推进。
+- 状态复核（2026-12-01 22:48）：本环境无 `cargo` / `rustc` 可执行文件、`signtool` / `osslsigncode`、`hdiutil` / `create-dmg`、`dpkg-deb`、WiX、Docker；且未提供任何代码签名证书或 Apple Developer 公证凭据。缺少这些外部资源与工具链，无法在本地构建、签名与公证三平台安装包，也无法验证产物；因此维持原暂缓决策，不作完成标记。
 
 ### 从 tasks.md 迁移的归档摘要（2026-12-01 22:48）
 

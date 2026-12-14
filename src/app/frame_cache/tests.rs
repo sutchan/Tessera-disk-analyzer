@@ -51,9 +51,10 @@ fn totals_are_cached_until_generation_changes() {
 
 #[test]
 fn stable_content_version_survives_preview_refresh_ticks() {
-    let tree = tree();
+    let base = tree();
+    let tree = base.clone();
     let mut cache = FrameCache::default();
-    let mut view = View::new(0);
+    let view = View::new(0);
     let content_version = 3u64;
 
     let totals = cache.category_totals(&tree, content_version);
@@ -71,7 +72,7 @@ fn stable_content_version_survives_preview_refresh_ticks() {
     }
 
     // A real content change recomputes once.
-    let mut changed = tree();
+    let mut changed = base;
     changed.nodes[3].size = 777;
     assert_eq!(
         cache.category_totals(&changed, content_version + 1),

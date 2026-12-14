@@ -21,7 +21,9 @@ impl App {
         // Serialize on a worker: a large tree can take long enough to write
         // that doing it inline after a scan would stall the UI thread.
         let tree = tree.clone();
-        self.pending_snapshot = Some(std::thread::spawn(move || tessera::cache::save(&tree, &path)));
+        self.pending_snapshot = Some(std::thread::spawn(move || {
+            tessera::cache::save(&tree, &path)
+        }));
     }
 
     /// Collects the background snapshot result without blocking the UI.

@@ -228,7 +228,7 @@ Tessera 帮用户在一次本地扫描中回答三个问题：
 | `--skip-hidden` | 跳过点开头项 |
 | `--streams` | 统计 NTFS ADS |
 
-退出码：`0` 成功；`1` 路径/扫描/写文件错误；`2` 参数解析错误。stdout/stderr 的 BrokenPipe 已容忍（如接到 `head` 时静默退出，不 panic）。CLI 仍未注册 Ctrl-C 优雅取消，终端中断按操作系统默认终止，这是当前已知限制。
+退出码：`0` 成功；`1` 路径/扫描/写文件错误；`2` 参数解析错误。stdout/stderr 的 BrokenPipe 已容忍（如接到 `head` 时静默退出，不 panic）。CLI 已注册 Ctrl-C 优雅取消：中断时置取消标志并调用 `Scanner::cancel()`，按 cancelled 树口径输出部分报告并保存部分快照（扫描被中断时数据不完整）。
 
 验收：参数解析、未知选项、缺值、`--views` 截断、单文件和错误退出码有测试。
 

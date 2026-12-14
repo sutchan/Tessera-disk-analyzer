@@ -2,8 +2,8 @@ use eframe::egui::{self, RichText};
 
 use crate::app::{App, ViewLayout};
 
-use super::{toolbar_actions, toolbar_export};
 use super::toolbar_metrics as m;
+use super::{toolbar_actions, toolbar_export};
 
 pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;

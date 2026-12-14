@@ -1,44 +1,31 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-12（Asia/Shanghai）
+> 最后更新：2026-12-14 20:43（Asia/Shanghai）
 
 ## 进行中
 
-- [ ] **GitHub 仓库 SEO / GEO**：优化仓库 slug、Description、Topics、README 中英文结构、Wiki、Release 说明、社交预览、About 区域与站点元信息；新增 `CITATION.cff`、`llms.txt`、`docs/repository-seo.md`、Wiki 版本化源文件与可复现审计脚本；记录优化前后指标与评估方法。
-  - 已完成（2026-12-08）：仓库改名为 `sutchan/tessera-disk-analyzer`，Description 155 字符、Topics 20 个、Wiki 开关开启；中英文 README 重写；`CITATION.cff`、根目录与站点 `llms.txt`、站点 canonical/hreflang/JSON-LD/sitemap、Release 说明模板与 SEO 审计脚本已落地；v0.4.3 Release 正文已替换；审计通过 25/27 项，品牌查询 `tessera disk space` 进入 GitHub top 6。
-  - 待收口（2026-12-08）：GitHub Wiki 尚未创建首帖，`docs/wiki/` 源文件未推送；GitHub 社交预览仍为旧图。以上分别依赖 Wiki 首帖与 Settings 上传，不以改 README 代替。
+（暂无）
 
 ## 待办（按优先级）
 
-### P2 — 发布后续（阻塞 / 暂缓）
+### P2 — 阻塞：外部凭据 / 工具链
+
+- [ ] **GitHub 仓库 SEO / GEO 收口**：主体优化已完成（仓库改名 `sutchan/tessera-disk-analyzer`、中英文 README、`CITATION.cff`、`llms.txt`、逐页元数据/结构化数据、审计脚本与 CI、v0.4.3 Release 正文、品牌查询进入 GitHub top 6；详见 [tasks-done.md 2026-12-08 / 2026-12-10](tasks-done.md)）。
+  - 优先级复核（2026-12-14 20:37）：维持 P2；仅剩两项外部收口，不影响产品功能。
+  - 事实复核（2026-12-14 20:43）：`docs/wiki/` 的 9 个源文件已推送至远端 `main`（`raw.githubusercontent.com/.../docs/wiki/*.md` 均返回 200），无需重复推送；远端社交预览图经 og:image 与本地 `docs/social-preview.png` 目视比对确认为旧版。
+  - 剩余项：① GitHub Wiki 首帖——实测 Wiki 未初始化（`repo.wiki.git` 返回 404），GitHub 要求先在 Web UI 创建 `Home` 首帖后该仓库才存在，API 与直接 push 均无法创建；首帖创建后再用现有 `docs/wiki/` 源同步。② GitHub 社交预览图仍为旧图，需在仓库 Settings 手动上传，REST API 无对应端点。
+  - 解除阻塞条件：管理员在 Web UI 创建 Wiki 首帖并同步现有 `docs/wiki/`（脚本见 `docs/repository-seo.md` §落地步骤），再在 Settings 上传新预览图；完成后迁移至 [tasks-done.md](tasks-done.md)。
 
 - [ ] **安装包（MSI / DMG / DEB）**：依赖 Windows 代码签名证书、macOS 公证与 Linux 打包链，**暂缓**；当前以 Windows x64 免安装 zip + 源码构建承接。
-  - 优先级复核（2026-12-01 22:48）：维持 P2。不影响源码与静态展示页交付，仅为发布形态补齐；无外部凭据与工具链时无法推进。
-  - 状态复核（2026-12-01 22:48）：本环境无 `cargo` / `rustc` 可执行文件、`signtool` / `osslsigncode`、`hdiutil` / `create-dmg`、`dpkg-deb`、WiX、Docker；且未提供任何代码签名证书或 Apple Developer 公证凭据。缺少这些外部资源与工具链，无法在本地构建、签名与公证三平台安装包，也无法验证产物；因此维持原暂缓决策，不作完成标记。
-  - 解除阻塞条件：① 提供可用的 Rust 1.95 工具链与三平台打包链（WiX / `hdiutil` / `dpkg-deb`）；② 提供代码签名证书与 Apple 公证账号；③ 在 CI 或具备相应工具链的机器上完成构建、签名、公证与验收。满足后再推进并更新本条状态。
+  - 优先级复核（2026-12-14 20:37）：维持 P2；不影响源码与静态展示页交付，仅为发布形态补齐。
+  - 状态复核：本环境无 `signtool` / `osslsigncode`、`hdiutil` / `create-dmg`、`dpkg-deb`、WiX、Docker；无代码签名证书与 Apple 公证凭据。缺少外部资源与工具链，无法构建、签名、公证与验证产物，维持暂缓。
+  - 解除阻塞条件：① 提供 Rust 1.95 工具链与三平台打包链；② 提供代码签名证书与 Apple 公证账号；③ 在具备条件的机器/CI 完成构建、签名、公证与验收。
   - 退出条件：产出经签名 / 公证的 MSI、DMG、DEB，上传 Release 并完成安装冒烟后，方可标记完成并迁入 [tasks-done.md](tasks-done.md)。
-
-### P3 — 代码审查遗留项（已记录证据，按需排期）
-
-> 来源：2026-12-12 核心库与 GUI/UX 审查（`docs/audit/core-review.md`、`docs/audit/ui-review.md`）。下列项涉及行为变更、磁盘格式或较大重构，本轮只落地低风险一致性修正；解除条件满足前不并入发布版本。
-
-- [ ] **CLI Ctrl-C 优雅取消**：注册中断信号钩子置取消标志，循环内调用 `Scanner::cancel()`，复用现有 cancelled 树导出路径并落盘部分结果；避免进程被 SIGINT 直接终止时丢失报告与快照。
-  - 退出条件：手动中断一次长扫描，确认退出码、cancelled 标注与部分报告/快照完整；补取消路径单测后关闭本条。
-- [ ] **原子写备份-回滚**：`persist::write_atomic` 与缓存写入在 `rename` 失败后先删旧文件再重试，二次失败会同时丢失新旧文件；改为先备份额外后缀、成功后删备份、失败回滚，或明确标注旧文件可能丢失。
-  - 退出条件：补充“首次 rename 失败、第二次仍失败”的用例，验证旧文件保留且错误可诊断；不改磁盘格式。
-- [ ] **JSON 导出深度兜底**：`write_node_json` 递归写节点，无显式深度上限；改为显式栈迭代或默认深度上限，避免极端深路径栈溢出。
-  - 退出条件：深路径（≥1000 层）合成树导出不爆栈，现有 JSON 往返测试保持通过。
-- [ ] **TagSet 封装收敛**：`tags` 字段仍为 `pub`，可绕过 `MAX_TAGS=8`；改为私有字段并提供只读访问器/迭代器，消除外部直接推入越界槽位的入口。
-  - 退出条件：全仓不再出现 `tags.tags` 直访，`hits()` 越界防护保留，标签往返测试通过。
-- [ ] **预览缓存抖动与快照写阻塞**：预览每 260ms 递增 `generation` 导致过滤权重、类别合计与视图布局整体失效；扫描结束同步写默认快照可能阻塞 UI 线程。拆分“树内容版本/预览刷新版本”，并评估异步或分帧落盘。
-  - 退出条件：大目录扫描期间派生缓存按正确粒度失效，结束写快照不造成可感知卡顿；记录前后帧/耗时数据。
-- [ ] **命名与魔法数字收敛**：`reveal` 树内定位与文件管理器选中二义，建议改名 `reveal_in_tree` / `reveal_in_file_manager` 并以小枚举替换 `Option<bool>`；工具栏/侧栏/尺寸常量提取为具名常量。
-  - 退出条件：跨文件重命名无残留旧名，UI 几何常量化，交互行为与现状一致。
 
 ## 已完成
 
-全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-10 展示站 SEO / GEO 全页方案、2026-12-08 代码审查与 0.4.4 发布、2026-12-06 统一版本号管理、2026-12-02 品牌资产与应用图标、构建瘦身、界面简化与工具栏收敛、GUI 卷切换与设置改进、仓库公开与 GitHub 设置优化、`0.4.3` 全量代码审查归档摘要），本清单不再重复保留。
+全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-14 P3 六项遗留收口、2026-12-12 代码审查、2026-12-10 展示站 SEO / GEO、2026-12-08 审查修复与 0.4.4 发布、2026-12-06 版本管理、2026-12-02 品牌资产与应用图标等归档摘要），本清单不再重复保留。
 
 ## 已知限制
 
@@ -57,7 +44,7 @@
 - 文件大小是逻辑长度：压缩、稀疏、去重文件可能高估实际占用；硬链接会重复计入。
 - 非 UTF-8 文件名会被跳过并计错；根路径/导出路径使用 `to_string_lossy()`。
 - GUI 的 HTML 导出应用当前完整过滤，JSON 只继承过滤的大小下限，CSV 导出完整树；三份报告口径不同。
-- CLI 帮助/终端报告固定英文，HTML 报告固定中文；CLI 没有 Ctrl-C 优雅取消处理器，BrokenPipe 已容忍、不再 panic。
+- CLI 帮助/终端报告固定英文，HTML 报告固定中文；Ctrl-C 现在优雅取消并落盘部分报告，BrokenPipe 已容忍。
 - CJK 字体依赖系统字体，缺少时中文可能显示方框；GUI 无障碍与 UI 自动化验收尚未完成。
 - 100 万节点、慢盘、四视图过滤尚未压测；当前性能基线为 40 万文件 / 146 秒 / 162 MB。
 - 本机 Windows 构建依赖 NuGet 补的 Windows SDK 导入库（见 tasks-done）。

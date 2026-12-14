@@ -186,7 +186,7 @@ tessera-cli scan /path/to/folder --html report.html --json report.json --csv fil
 - ADS 字节单独统计，不计入文件本体大小，也不参与树图面积。
 - GUI 的 HTML 导出应用当前完整过滤，JSON 只继承大小下限，CSV 导出完整树。
 - CLI 帮助与终端报告固定英文，HTML 报告固定中文；CJK 字体从系统加载，可用 `TESSERA_FONT` 指定。
-- `tessera-cli` 未注册 Ctrl-C 优雅取消，长扫描中断按操作系统默认终止；stdout/stderr 的 BrokenPipe 已容忍，不会因管道提前关闭而 panic。
+- `tessera-cli` 已注册 Ctrl-C 优雅取消：中断时调用 `Scanner::cancel()`，按“不完整结果”口径继续输出报告并保存部分快照；stdout/stderr 的 BrokenPipe 仍被容忍，不会因管道提前关闭而 panic。
 
 ## 文档与链接
 

@@ -42,9 +42,17 @@ pub fn write_json(tree: &Tree, path: &Path, opts: ExportOptions) -> io::Result<u
 }
 
 enum Step {
-    Node { id: NodeId, depth: u16, is_root: bool },
-    ChildPrefix { first: bool },
-    CloseChildren { had_children: bool },
+    Node {
+        id: NodeId,
+        depth: u16,
+        is_root: bool,
+    },
+    ChildPrefix {
+        first: bool,
+    },
+    CloseChildren {
+        had_children: bool,
+    },
 }
 
 fn write_tree_json<W: Write>(out: &mut W, tree: &Tree, opts: ExportOptions) -> io::Result<()> {

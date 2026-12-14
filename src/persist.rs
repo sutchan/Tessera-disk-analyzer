@@ -34,7 +34,9 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
 /// fails, the backup is moved back. The caller owns `tmp` on failure and may
 /// remove it; this function never deletes it silently.
 pub fn commit_file(tmp: &Path, path: &Path) -> io::Result<()> {
-    commit_with(tmp, path, |from: &Path, to: &Path| std::fs::rename(from, to))
+    commit_with(tmp, path, |from: &Path, to: &Path| {
+        std::fs::rename(from, to)
+    })
 }
 
 fn commit_with<F>(tmp: &Path, path: &Path, rename: F) -> io::Result<()>
@@ -45,16 +47,12 @@ where
         return Ok(());
     }
     if !path.exists() {
-        return Err(io::Error::new(
-            io::ErrorKind::Other,
-            "rename failed for a missing target",
-        ));
+        return Err(io::Error::other("rename failed for a missing target"));
     }
     let backup = backup_sibling(path);
     if rename(path, &backup).is_err() {
         // Old file is untouched; report the original install failure.
-        return Err(io::Error::new(
-            io::ErrorKind::Other,
+        return Err(io::Error::other(
             "rename failed and the old file could not be backed up",
         ));
     }
@@ -84,11 +82,8 @@ mod tests {
     use super::*;
 
     fn dir(name: &str) -> PathBuf {
-        let path = std::env::temp_dir().join(format!(
-            "tessera-persist-{}-{}",
-            std::process::id(),
-            name
-        ));
+        let path =
+            std::env::temp_dir().join(format!("tessera-persist-{}-{}", std::process::id(), name));
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).unwrap();
         path

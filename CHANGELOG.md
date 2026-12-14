@@ -20,6 +20,28 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Changed
 
+- The headless CLI handles Ctrl-C / SIGTERM gracefully: it flips an interrupt
+  flag, calls `Scanner::cancel()` and finishes through the existing cancelled
+  export path, so partial text/JSON/CSV/HTML reports and snapshots are written
+  instead of losing the scan. Added the `ctrlc` dependency.
+- Settings and snapshot writes use a backup/rollback replace sequence: a failed
+  rename no longer deletes the old file first, and a failed second attempt
+  rolls the backup back. Snapshot serialization now runs on a background
+  thread, polled each frame, so finishing a large scan does not stall the UI.
+- The GUI keeps two versions: a preview refresh version for cheap treemap
+  layout and a tree content version for expensive whole-tree derived caches.
+  Sidebar totals, detail rows and filter weights are recomputed on real
+  content changes rather than every 260 ms preview tick.
+- `TagSet.tags` is private with read-only accessors, and the details panel
+  disambiguates "reveal in tree" from "select in file manager" via a typed
+  action enum. Toolbar geometry uses named constants. JSON export writes the
+  tree with an explicit stack, so deeply nested paths cannot overflow the
+  call stack.
+- Task board hygiene: completed code-review items were archived with their
+  full fields and exit conditions; the two remaining externally blocked
+  items were re-evaluated and timestamped, and older progress logs moved
+  out of `docs/tasks.md` into `docs/tasks-done.md`.
+
 - Showcase crawl surfaces: `robots.txt` explicitly allows ten AI crawlers and
   declares the sitemap; `sitemap.xml` lists only canonical URLs with full
   hreflang alternates; `404.html` is `noindex,follow` with its own description

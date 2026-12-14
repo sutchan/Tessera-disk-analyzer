@@ -186,7 +186,7 @@ Confirm Rust 1.95 or newer and install the platform prerequisites. Missing Linux
 - ADS bytes are reported separately and do not affect treemap areas.
 - GUI HTML export applies the full active filter, JSON only inherits its size floor, and CSV exports the full tree.
 - CLI help and terminal reports are English-only, the HTML report is Chinese-only. CJK fonts come from the OS; use `TESSERA_FONT` to override.
-- `tessera-cli` does not install a graceful Ctrl-C handler, so an interrupted long scan ends by OS default. Broken pipes on stdout/stderr are tolerated and no longer panic.
+- `tessera-cli` installs a graceful Ctrl-C handler: an interrupted scan calls `Scanner::cancel()`, then continues through the existing "partial figures" report and snapshot path. Broken pipes on stdout/stderr are still tolerated and no longer panic.
 
 ## Documentation and links
 

@@ -8,10 +8,7 @@ use crate::ui::treemap_view::packed;
 use super::DetailsData;
 
 /// Returns the requested OS file-manager action when a button was pressed.
-pub(super) fn show(
-    ui: &mut egui::Ui,
-    data: &DetailsData,
-) -> Option<crate::app::FileManagerAction> {
+pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<crate::app::FileManagerAction> {
     let palette = data.palette;
     ui.label(
         RichText::new(shorten(&data.focus_name, 34))
