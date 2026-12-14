@@ -25,6 +25,9 @@ desktop.ini
 *.log
 *.tmp
 
+# Session-level scratch directory
+.tmp/
+
 # Python tooling caches
 __pycache__/
 *.pyc

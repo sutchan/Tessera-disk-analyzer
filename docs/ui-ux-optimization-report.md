@@ -269,11 +269,11 @@ impl Filter {
 
 ### 6.3 【P1/P2】egui 无障碍与动态效果
 
-**问题**：`Cargo.toml:35-40` 用 `default-features=false` 且 features 未含 accesskit（eframe 0.37 中 `accesskit` 本是默认 feature，registry `eframe-0.37.0/Cargo.toml:57-64`）→ 标准 widget 未接入平台无障碍树；treemap tile 全是 `Painter` 自绘（`paint.rs:41/92/96`），不会自动入树；Tab 按绘制序而非逻辑序。
+**问题**：`Cargo.toml:35-40` 用 `default-features=false` 且 features 未含 accesskit（eframe 0.38 中 `accesskit` 本是默认 feature，registry `eframe-0.38.0/Cargo.toml:61-72`）→ 标准 widget 未接入平台无障碍树；treemap tile 全是 `Painter` 自绘（`paint.rs:41/92/96`），不会自动入树；Tab 按绘制序而非逻辑序。
 
 **方案**：短期——加一个 `"accesskit"` feature 让标准 widget 入树；保证所有操作有键盘等价路径（当前大部分已有 Ctrl+O/F5/Ctrl+1/2/4/Esc/Backspace）；help 中声明自绘区域无障碍限制。长期——自绘 tile 语义化（高成本，本轮推迟）。
 
-其他：`actions.rs:36-61` 把 F5/O/Ctrl+数字移到 `typing` 判断之后（与 Backspace/Esc 一致，需产品确认输入框内是否屏蔽 Ctrl+O）；桌面 `ui.rs:115` spinner 与 `:135-138` animate 无 reduced-motion 处理（egui 0.37 无该 API，需自加设置项或 winit 层，本轮推迟）；视图切换 hover 补快捷键（`toolbar.rs:138` 仅有布局描述）；`cli/index.html:356` 主题按钮 aria-label 只写中文，切到 en 仍读中文（既有双语缺陷）。
+其他：`actions.rs:36-61` 把 F5/O/Ctrl+数字移到 `typing` 判断之后（与 Backspace/Esc 一致，需产品确认输入框内是否屏蔽 Ctrl+O）；桌面 `ui.rs:115` spinner 与 `:135-138` animate 无 reduced-motion 处理（egui 0.38 仍无该 API，需自加设置项或 winit 层，本轮推迟）；视图切换 hover 补快捷键（`toolbar.rs:138` 仅有布局描述）；`cli/index.html:356` 主题按钮 aria-label 只写中文，切到 en 仍读中文（既有双语缺陷）。
 
 ---
 
@@ -326,7 +326,7 @@ impl Filter {
 
 | 类别 | 事项 |
 |---|---|
-| egui 版本 | eframe 0.37；`FontTweak.scale` 不影响 layout；`ctx.set_fonts` 做完整 TTF 字节比较；无 reduced-motion API；自绘 tile 不进无障碍树 |
+| egui 版本 | eframe 0.38；`FontTweak.scale` 不影响 layout；`ctx.set_fonts` 做完整 TTF 字节比较；无 reduced-motion API；自绘 tile 不进无障碍树 |
 | i18n | `Lang::t(en,zh)` 只收 `&'static str`（`i18n.rs:40`）→ 动态错误文案需 `match lang + format!`；新增文案必须中英成对；首页（data-i18n+JS）与 guide/cli（双份文本+CSS）两套实现是维护隐患，长期应统一 |
 | Web 双实现已漂移 | amber dark `#ffc266`(`index.html:125`) vs `#ffc24b`(`pages.css:14`)；skip 类名不同；断点两套；`--brand-blue` 仅首页有。建议抽 `site/assets/tokens.css` 为唯一真源；本轮不抽则双向注释指向同一色表 |
 | 快照兼容 | 本轮不碰 `Tree` 序列化（`cache/codec.rs`）；严谨版给 `Progress` 加 `phase` 须确认不入快照（snapshot 只存 Tree，`apply.rs:65`） |

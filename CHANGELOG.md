@@ -28,6 +28,11 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Changed
 
+- The GUI framework moves from eframe/egui 0.37 to 0.38. Only the screenshot
+  helper needed adapting: `ColorImage` exposes `resolution()` instead of a
+  `size` field and keeps its pixels private behind `as_raw()`. `Id::unique`
+  still hashes its source with fixed seeds and `accesskit` is still an eframe
+  default feature, so widget ids and accessibility wiring are unchanged.
 - The release workflow gained an `installer` matrix job that builds MSI, DEB and
   DMG next to the portable archives and attaches them to the same GitHub
   Release; a failing installer no longer blocks the portable-archive release.

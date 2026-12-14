@@ -1,6 +1,6 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-14 22:38（Asia/Shanghai）
+> 最后更新：2026-12-14 23:33（Asia/Shanghai）
 
 ## 2026-12-14
 
@@ -31,6 +31,15 @@
 - [x] **CI 首轮实测与修正**：首轮 CI（`9c6501d`）与 Release 手动触发中，**Linux DEB 路径在两处均全绿**（构建 + `dpkg-deb --info` / `--contents` 校验）；Windows MSI 步骤失败——Runner 控制台默认非 UTF-8，脚本打印中文触发 `UnicodeEncodeError: 'charmap' codec can't encode characters`，已修：脚本启动时把标准输出切到 UTF-8（`errors=replace`），工作流补 `PYTHONIOENCODING=utf-8` 兜底，并用 `PYTHONIOENCODING=cp1252` 在本地复现原故障环境验证修复。另发现 Git Bash 只提供 `sha256sum`、不提供 `shasum`，校验和步骤改为按可用性二选一，避免 Windows 作业在 MSI 修复后才暴露的第二个隐患。
 - [x] **CI 收口（22:32）**：CI run `49308026370` 与 Release 手动触发 run `49308058680` 均 success，`installer` 矩阵三个平台全绿——Windows `Build MSI` + `Checksums`、Linux `Build DEB` + `Verify DEB`、macOS `Build DMG` 均成功，`publish` 作业亦 success（手动触发不创建 Release）。下载产物实测：macOS DMG 3,461,798 B，`koly` 签名有效、附带 `.sha256` 与文件摘要逐字节一致；Linux DEB 的 ar 三成员结构正确，`md5sums` 覆盖全部 10 个数据文件且摘要逐条校验一致。
 - [x] **门禁与文档**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test --all-targets`（66 lib + 27 GUI + 10 CLI = 103 项）全通过，全部 Rust 源文件 ≤200 行；打包脚本按 200 行规则拆分为 `build_msi.py` + `msi_support.py`、`build_deb.py` + `deb_format.py`；DEB 的 `md5sums` 原先漏掉 `/usr/share/doc/tessera/copyright`，已修正为覆盖全部 10 个数据文件且摘要逐条校验一致；`pyyaml` 解析 `CITATION.cff` 通过；新增 `docs/installer.md` 并登记进 `docs/README.md` 索引，`docs/repository-seo.md` 补记 Wiki 与社交预览的实测结论，CHANGELOG 记录 Added / Changed。按 `docs/versioning.md`，新增打包能力但不改变发布身份，版本保持 `0.4.4`，未打 tag、未发 Release。
+
+### eframe 0.38 升级适配
+
+> 来源：`docs/tasks.md` 的 P3「eframe 0.38 升级适配」条目（原始描述与优先级一并迁入下方，保持完整信息）。
+> 完成时间：2026-12-14 23:32（Asia/Shanghai）；优先级：P3（依赖升级阻塞，非功能缺陷）。
+
+- [x] **eframe 0.38 升级适配**：Dependabot PR #5 把 `eframe` 从 0.37 提到 0.38，但 egui 0.38 有破坏性 API 变更——`ColorImage::size` 由字段变为方法、`pixels` 字段改为私有，导致 `src/app/help.rs:118` 的 `save_png` 编译失败（`E0615` / `E0616`），CI 在三个平台的 Lints 步骤均红。需改用新的像素访问接口（如 `as_raw`），并按 `docs/versioning.md` 判断是否随之切版本。优先级：P3（依赖升级阻塞，非功能缺陷）。完成：`Cargo.toml` 的 `eframe` 提升到 0.38（`Cargo.lock` 同步到 eframe/egui 0.38.0）；`save_png` 改用 `image.resolution()` 取分辨率、`image.as_raw()` 取原始 RGBA 字节（0.38 中 `size()` 已弃用并改名 `resolution`，直接用 `size()` 会触发弃用告警并使 CI 的 `clippy -D warnings` 失败）。核实 0.38 源码后确认其余断言不变：`accesskit` 仍是 eframe 默认 feature（`eframe-0.38.0/Cargo.toml:61-72`）、egui 0.38 仍无 reduced-motion API、`Id::unique` 仍以固定种子哈希 source（`egui-0.38.0/src/id.rs:91-98`），故 widget id 与无障碍接线不受影响。
+- [x] **验证**：本地 `cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`（0 告警）、`cargo test --all-targets`（66 lib + 27 GUI + 10 CLI = 103 项）、`cargo check --no-default-features --all-targets` 全通过；CI run `49320836750` 六项作业全 success（含三平台与 MSRV 1.95）。GUI 行为回归用 `--features screenshot` 的 `--shot` 单帧渲染实测：窗口、工具栏、磁盘卷侧栏、当前扫描统计、文件类型分布、颜色标签、树图比例、详情面板与页脚版本 `Tessera v0.4.4` 均正常，CJK 文本无缺字，无渲染异常。
+- [x] **文档与版本边界**：`CHANGELOG.md` 记录该升级；`docs/ui-ux-optimization-report.md` 的 egui 版本引用与两处 `eframe 0.37` 表述同步为 0.38 并按新源码核对；按 `docs/versioning.md`，依赖升级随功能先过 CI、版本提升留待发布窗口，版本保持 `0.4.4`，未打 tag、未发 Release。
 
 ### 任务板状态日志（从 tasks.md 迁移）
 

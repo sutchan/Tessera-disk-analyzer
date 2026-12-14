@@ -1,7 +1,7 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-14 22:35（Asia/Shanghai）
+> 最后更新：2026-12-14 23:33（Asia/Shanghai）
 
 ## 进行中
 
@@ -26,13 +26,9 @@
   - 解除阻塞条件：仓库 Secrets 提供 `WINDOWS_CERTIFICATE_B64` / `WINDOWS_CERTIFICATE_PASSWORD`，以及 `APPLE_CERT_P12_BASE64` / `APPLE_CERT_PASSWORD` / `APPLE_ID` / `APPLE_TEAM_ID` / `APPLE_APP_SPECIFIC_PASSWORD`。
   - 退出条件：产出经签名 / 公证的 MSI、DMG、DEB，上传 Release 并完成安装冒烟后，方可标记完成并迁入 [tasks-done.md](tasks-done.md)。
 
-### P3 — 可自行推进
-
-- [ ] **eframe 0.38 升级适配**：Dependabot PR #5 把 `eframe` 从 0.37 提到 0.38，但 egui 0.38 有破坏性 API 变更——`ColorImage::size` 由字段变为方法、`pixels` 字段改为私有，导致 `src/app/help.rs:118` 的 `save_png` 编译失败（`E0615` / `E0616`），CI 在三个平台的 Lints 步骤均红。需改用新的像素访问接口（如 `as_raw`），并按 `docs/versioning.md` 判断是否随之切版本。优先级：P3（依赖升级阻塞，非功能缺陷）。
-
 ## 已完成
 
-全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-14 三平台安装包流水线与 P3 六项遗留收口、2026-12-12 代码审查、2026-12-10 展示站 SEO / GEO、2026-12-08 审查修复与 0.4.4 发布、2026-12-06 版本管理、2026-12-02 品牌资产与应用图标等归档摘要），本清单不再重复保留。
+全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-14 三平台安装包流水线、eframe 0.38 升级适配与 P3 六项遗留收口、2026-12-12 代码审查、2026-12-10 展示站 SEO / GEO、2026-12-08 审查修复与 0.4.4 发布、2026-12-06 版本管理、2026-12-02 品牌资产与应用图标等归档摘要），本清单不再重复保留。
 
 ## 已知限制
 
