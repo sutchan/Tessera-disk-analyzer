@@ -116,8 +116,8 @@ impl App {
 
 #[cfg(feature = "screenshot")]
 fn save_png(image: &egui::ColorImage, path: &Path) -> std::io::Result<()> {
-    // egui 0.38 起 size 由字段改为方法，pixels 改为私有并提供 as_raw() 返回原始 RGBA 字节。
-    let [width, height] = image.size();
+    // egui 0.38 起分辨率由 size 字段改为 resolution() 方法，pixels 改为私有并提供 as_raw()。
+    let [width, height] = image.resolution();
     let buffer = image::RgbaImage::from_raw(width as u32, height as u32, image.as_raw().to_vec())
         .ok_or_else(|| std::io::Error::other("screenshot buffer size mismatch"))?;
     buffer
