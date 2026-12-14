@@ -48,8 +48,16 @@ pub fn run(request: ScanRequest) -> i32 {
         }
     };
 
+    // Signal handlers only flip a flag; the loop turns it into a cancelled
+    // tree so the existing report/snapshot export path still runs.
+    let interrupted = super::interrupt::install();
     let mut last_draw = std::time::Instant::now();
     loop {
+        if super::interrupt::requested(&interrupted) {
+            scanner.cancel();
+            err(format_args!("\ninterrupt received, stopping scan…\n"));
+            break;
+        }
         let progress = scanner.snapshot();
         if progress.finished {
             draw_progress(&progress);

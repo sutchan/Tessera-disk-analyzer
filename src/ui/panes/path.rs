@@ -83,7 +83,7 @@ pub(super) fn tooltip(
         lines.push(stats);
     }
     let mask = tag_hits.get(id as usize).copied().unwrap_or(0);
-    for (index, tag) in tags.tags.iter().enumerate() {
+    for (index, tag) in tags.tags().iter().enumerate() {
         if mask & (1 << index) != 0 {
             lines.push(format!("{} {}", lang.t("Tag:", "标签："), tag.label));
         }

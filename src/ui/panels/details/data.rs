@@ -22,7 +22,7 @@ pub(super) fn build(app: &mut App) -> Option<DetailsData> {
     let focus_tags = app.tag_hits.get(focus as usize).copied().unwrap_or(0);
     let tag_list: Vec<(String, u32)> = app
         .tags
-        .tags
+        .tags()
         .iter()
         .map(|tag| (tag.label.clone(), tag.color))
         .collect();

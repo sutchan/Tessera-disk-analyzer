@@ -20,7 +20,7 @@ impl TagSet {
             if label.is_empty() || rule.is_empty() {
                 continue;
             }
-            let color = parse_color(color).unwrap_or(COLORS[set.tags.len() % COLORS.len()]);
+            let color = parse_color(color).unwrap_or(COLORS[set.len() % COLORS.len()]);
             // Reuse `add` so hand-edited files cannot bypass the delimiter
             // checks and later corrupt the serialized format.
             if !set.add(Tag::new(label, color, rule)) {
@@ -38,7 +38,7 @@ impl TagSet {
             "# Tessera color tags: label | RRGGBB | filter rule\n\
              # Rules use the filter syntax: >10mb, *.mp4, type:video, name:cache, dir\n",
         );
-        for tag in &self.tags {
+        for tag in self.tags() {
             out.push_str(&format!(
                 "{} | {:06x} | {}\n",
                 tag.label.trim(),
@@ -69,12 +69,28 @@ impl TagSet {
     }
 
     pub fn defaults() -> Self {
-        Self {
-            tags: vec![
-                Tag::new("Videos", COLORS[0], "type:video"),
-                Tag::new("Caches", COLORS[1], "name:cache"),
-                Tag::new("Big files", COLORS[2], ">500mb"),
-            ],
+        // Construct through `add` so the private field cannot be bypassed and
+        // the MAX_TAGS guard stays the single source of truth.
+        let mut set = Self::default();
+        for (label, color, rule) in [
+            ("Videos", COLORS[0], "type:video"),
+            ("Caches", COLORS[1], "name:cache"),
+            ("Big files", COLORS[2], ">500mb"),
+        ] {
+            set.add(Tag::new(label, color, rule));
         }
+        set
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_keep_three_tags() {
+        let set = TagSet::defaults();
+        assert_eq!(set.len(), 3);
+        assert_eq!(set.tag(0).unwrap().label, "Videos");
     }
 }

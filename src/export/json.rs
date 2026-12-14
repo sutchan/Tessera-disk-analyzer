@@ -31,7 +31,9 @@ pub fn write_json(tree: &Tree, path: &Path, opts: ExportOptions) -> io::Result<u
     writeln!(out, "  \"total_files\": {},", tree.total_files())?;
     writeln!(out, "  \"total_dirs\": {},", tree.total_dirs())?;
     writeln!(out, "  \"tree\":")?;
-    write_node_json(&mut out, tree, tree.root, 0, opts, true)?;
+    // Iterative traversal: a hand-built or deeply nested tree cannot exhaust
+    // the call stack regardless of path depth.
+    write_tree_json(&mut out, tree, opts)?;
     writeln!(out)?;
     writeln!(out, "}}")?;
     out.flush()?;
@@ -39,68 +41,92 @@ pub fn write_json(tree: &Tree, path: &Path, opts: ExportOptions) -> io::Result<u
     Ok(bytes)
 }
 
-fn write_node_json<W: Write>(
-    out: &mut W,
-    tree: &Tree,
-    id: NodeId,
-    depth: u16,
-    opts: ExportOptions,
-    is_root: bool,
-) -> io::Result<()> {
-    let node = tree.node(id);
-    // `--min-size` trims the export view below the scan root. The root itself
-    // is the document's anchor, so it stays an object even when its own size is
-    // under the threshold; otherwise `tree` would become `null`.
-    if !is_root && node.size < opts.min_size {
-        write!(out, "null")?;
-        return Ok(());
-    }
-    write!(out, "{{")?;
-    write!(out, "\"name\": {},", json_string(&node.name))?;
-    write!(
-        out,
-        "\"type\": \"{}\",",
-        match node.kind {
-            NodeKind::Dir => "dir",
-            NodeKind::File => "file",
-        }
-    )?;
-    write!(out, "\"bytes\": {},", node.size)?;
-    write!(out, "\"size\": {},", json_string(&human_size(node.size)))?;
-    write!(out, "\"files\": {},", node.files)?;
-    write!(out, "\"dirs\": {}", node.dirs)?;
-    if node.streams > 0 {
-        write!(
-            out,
-            ", \"ads_streams\": {}, \"ads_bytes\": {}",
-            node.streams, node.stream_bytes
-        )?;
-    }
-    if node.is_dir() {
-        write!(out, ", \"children\": [")?;
-        if opts.max_depth.map(|max| depth >= max).unwrap_or(false) {
-            write!(out, "]")?;
-        } else {
-            let mut first = true;
-            for child in tree.children(id) {
-                if tree.node(*child).size < opts.min_size {
-                    continue;
-                }
+enum Step {
+    Node { id: NodeId, depth: u16, is_root: bool },
+    ChildPrefix { first: bool },
+    CloseChildren { had_children: bool },
+}
+
+fn write_tree_json<W: Write>(out: &mut W, tree: &Tree, opts: ExportOptions) -> io::Result<()> {
+    let mut stack = vec![Step::Node {
+        id: tree.root,
+        depth: 0,
+        is_root: true,
+    }];
+    while let Some(step) = stack.pop() {
+        match step {
+            Step::ChildPrefix { first } => {
                 if !first {
                     write!(out, ",")?;
                 }
-                first = false;
                 writeln!(out)?;
                 write!(out, "  ")?;
-                write_node_json(out, tree, *child, depth + 1, opts, false)?;
             }
-            if !first {
-                writeln!(out)?;
+            Step::CloseChildren { had_children } => {
+                if had_children {
+                    writeln!(out)?;
+                }
+                write!(out, "]")?;
+                write!(out, "}}")?;
             }
-            write!(out, "]")?;
+            Step::Node { id, depth, is_root } => {
+                let node = tree.node(id);
+                // `--min-size` trims below the scan root; the root itself is
+                // the document anchor and stays an object even when undersized.
+                if !is_root && node.size < opts.min_size {
+                    write!(out, "null")?;
+                    continue;
+                }
+                write!(out, "{{")?;
+                write!(out, "\"name\": {},", json_string(&node.name))?;
+                write!(
+                    out,
+                    "\"type\": \"{}\",",
+                    match node.kind {
+                        NodeKind::Dir => "dir",
+                        NodeKind::File => "file",
+                    }
+                )?;
+                write!(out, "\"bytes\": {},", node.size)?;
+                write!(out, "\"size\": {},", json_string(&human_size(node.size)))?;
+                write!(out, "\"files\": {},", node.files)?;
+                write!(out, "\"dirs\": {}", node.dirs)?;
+                if node.streams > 0 {
+                    write!(
+                        out,
+                        ", \"ads_streams\": {}, \"ads_bytes\": {}",
+                        node.streams, node.stream_bytes
+                    )?;
+                }
+                if !node.is_dir() {
+                    write!(out, "}}")?;
+                    continue;
+                }
+                write!(out, ", \"children\": [")?;
+                if opts.max_depth.map(|max| depth >= max).unwrap_or(false) {
+                    write!(out, "]}}")?;
+                    continue;
+                }
+                let children: Vec<NodeId> = tree
+                    .children(id)
+                    .iter()
+                    .copied()
+                    .filter(|child| tree.node(*child).size >= opts.min_size)
+                    .collect();
+                stack.push(Step::CloseChildren {
+                    had_children: !children.is_empty(),
+                });
+                for (index, child) in children.into_iter().enumerate().rev() {
+                    stack.push(Step::Node {
+                        id: child,
+                        depth: depth.saturating_add(1),
+                        is_root: false,
+                    });
+                    stack.push(Step::ChildPrefix { first: index == 0 });
+                }
+            }
         }
     }
-    write!(out, "}}")?;
     Ok(())
 }
 

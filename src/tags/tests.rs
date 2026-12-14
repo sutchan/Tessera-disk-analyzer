@@ -31,13 +31,13 @@ fn tree() -> Tree {
 fn text_roundtrip_keeps_rules_and_colors() {
     let text = "Videos | 8b6cf0 | type:video\n# comment\nCaches | #d9646d | name:cache\n";
     let set = TagSet::parse(text);
-    assert_eq!(set.tags.len(), 2);
-    assert_eq!(set.tags[0].label, "Videos");
-    assert_eq!(set.tags[0].color, 0x8b6cf0);
-    assert_eq!(set.tags[0].rule(), "type:video");
+    assert_eq!(set.len(), 2);
+    assert_eq!(set.tag(0).unwrap().label, "Videos");
+    assert_eq!(set.tag(0).unwrap().color, 0x8b6cf0);
+    assert_eq!(set.tag(0).unwrap().rule(), "type:video");
     let again = TagSet::parse(&set.to_text());
-    assert_eq!(again.tags.len(), 2);
-    assert_eq!(again.tags[1].color, 0xd9646d);
+    assert_eq!(again.len(), 2);
+    assert_eq!(again.tag(1).unwrap().color, 0xd9646d);
 }
 
 #[test]
@@ -57,15 +57,33 @@ fn empty_rules_are_rejected() {
     assert!(!set.add(Tag::new("", 0xffffff, "type:video")));
     assert!(!set.add(Tag::new("Nothing", 0xffffff, "  ")));
     assert!(set.add(Tag::new("Video", 0xffffff, "type:video")));
-    assert!(set.tags[0].matches(&Node::file("a.mp4", None, 1, 10, Category::Video)));
+    assert!(set
+        .tag(0)
+        .unwrap()
+        .matches(&Node::file("a.mp4", None, 1, 10, Category::Video)));
 }
 
 #[test]
 fn parse_rejects_rules_that_would_corrupt_the_file() {
     let text = "Bad | 8b6cf0 | name:a|b\nGood | 8b6cf0 | name:ok\n";
     let set = TagSet::parse(text);
-    assert_eq!(set.tags.len(), 1);
-    assert_eq!(set.tags[0].label, "Good");
+    assert_eq!(set.len(), 1);
+    assert_eq!(set.tag(0).unwrap().label, "Good");
+}
+
+#[test]
+fn add_rejects_tags_past_max() {
+    let mut set = TagSet::default();
+    for index in 0..MAX_TAGS {
+        assert!(set.add(Tag::new(
+            format!("T{index}"),
+            COLORS[index % COLORS.len()],
+            "type:video",
+        )));
+    }
+    assert!(set.full());
+    assert!(!set.add(Tag::new("Extra", 0xffffff, "type:video")));
+    assert_eq!(set.len(), MAX_TAGS);
 }
 
 #[test]
@@ -74,7 +92,7 @@ fn extra_tag_slots_do_not_shift_mask_past_max() {
     // slots instead of shifting a u16 by 16 or more.
     let mut set = TagSet::default();
     for index in 0..(MAX_TAGS + 1) {
-        set.tags.push(Tag::new(
+        set.push_unchecked(Tag::new(
             format!("T{index}"),
             COLORS[index % COLORS.len()],
             "type:video",

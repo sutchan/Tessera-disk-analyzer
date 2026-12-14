@@ -118,7 +118,7 @@ fn tag_mask(input: &Input<'_>, id: NodeId) -> u16 {
 }
 
 fn tag_color(palette: &Palette, tags: &TagSet, index: usize) -> Color32 {
-    match tags.tags.get(index) {
+    match tags.tag(index) {
         Some(tag) => packed(tag.color),
         None => palette.dim,
     }

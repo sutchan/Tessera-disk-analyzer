@@ -51,10 +51,32 @@ impl Tag {
 
 #[derive(Clone, Debug, Default)]
 pub struct TagSet {
-    pub tags: Vec<Tag>,
+    tags: Vec<Tag>,
 }
 
 impl TagSet {
+    /// Read-only view of the configured tags. The backing slot count is
+    /// capped by [`MAX_TAGS`] through [`TagSet::add`]; callers cannot push
+    /// extra tags and corrupt the `u16` hit mask.
+    pub fn tags(&self) -> &[Tag] {
+        &self.tags
+    }
+
+    pub fn tag(&self, index: usize) -> Option<&Tag> {
+        self.tags.get(index)
+    }
+
+    pub fn len(&self) -> usize {
+        self.tags.len()
+    }
+
+    /// Test-only escape hatch to simulate a hand-built set and prove that the
+    /// `hits()` mask guard survives even if a future constructor misbehaves.
+    #[cfg(test)]
+    pub(super) fn push_unchecked(&mut self, tag: Tag) {
+        self.tags.push(tag);
+    }
+
     pub fn is_empty(&self) -> bool {
         self.tags.is_empty()
     }

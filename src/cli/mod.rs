@@ -179,6 +179,7 @@ fn number<T: std::str::FromStr>(text: String, option: &str) -> Result<T, String>
 }
 
 mod help;
+mod interrupt;
 mod run;
 pub use help::HELP;
 pub use run::run;

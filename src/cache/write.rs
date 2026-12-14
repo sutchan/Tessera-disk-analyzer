@@ -15,16 +15,9 @@ pub fn save(tree: &Tree, path: &Path) -> io::Result<u64> {
     ensure_parent(path)?;
     let tmp = path.with_extension("shc.tmp");
     let bytes = save_to(tree, &tmp)?;
-    if let Err(err) = std::fs::rename(&tmp, path) {
-        // Windows can refuse to replace an existing file in rare cases; retry
-        // once after removing the old snapshot rather than losing the new one.
-        if std::fs::remove_file(path).is_ok() {
-            std::fs::rename(&tmp, path)?;
-        } else {
-            let _ = std::fs::remove_file(&tmp);
-            return Err(err);
-        }
-    }
+    // Shared backup/rollback policy: a failed replacement never removes the
+    // previous snapshot before the new one is safely installed.
+    crate::persist::commit_file(&tmp, path)?;
     Ok(bytes)
 }
 

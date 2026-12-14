@@ -80,6 +80,42 @@ fn json_honours_depth_and_min_size() {
 }
 
 #[test]
+fn json_handles_very_deep_trees_without_recursion() {
+    const DEPTH: usize = 2000;
+    let mut nodes = Vec::with_capacity(DEPTH);
+    for index in 0..DEPTH {
+        let parent = index.checked_sub(1).map(|value| value as u32);
+        nodes.push(Node::dir(format!("d{index}"), parent, 0));
+        if let Some(parent) = parent {
+            nodes[parent as usize].children.push(index as u32);
+        }
+    }
+    let mut tree = Tree {
+        nodes,
+        root: 0,
+        root_path: PathBuf::from("deep"),
+        scanned_at: 1,
+        elapsed_ms: 1,
+        cancelled: false,
+        permission_errors: 0,
+        skipped_links: 0,
+    };
+    tree.finalize();
+    let path = temp_file("deep.json");
+    write_json(&tree, &path, ExportOptions::default()).unwrap();
+    let text = std::fs::read_to_string(&path).unwrap();
+    // serde_json itself caps nesting at 128, so verify the writer's structural
+    // output instead: every level contributes one `children` array and the
+    // deepest node name survives the iterative traversal.
+    let child_arrays = text.matches("\"children\": [").count();
+    assert_eq!(child_arrays, DEPTH);
+    assert!(text.contains(&format!("\"name\": \"d{}\"", DEPTH - 1)));
+    assert_eq!(text.matches('{').count(), text.matches('}').count());
+    assert_eq!(text.matches('[').count(), text.matches(']').count());
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
 fn json_keeps_root_object_when_min_size_excludes_it() {
     let mut tree = Tree {
         nodes: vec![Node::dir("empty", None, 0)],

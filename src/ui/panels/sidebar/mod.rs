@@ -80,7 +80,7 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
         palette: app.palette,
         disks: app.disks.clone(),
         current_volume: app.current_volume_index(),
-        tags: app.tags.tags.clone(),
+        tags: app.tags.tags().to_vec(),
         tags_full: app.tags.full(),
         cached: app
             .cache
