@@ -228,9 +228,15 @@ jobs:
         shell: bash
         run: |
           cd dist
+          # Windows Runner 的 Git Bash 提供 sha256sum，Unix 提供 shasum，两者取其一。
+          if command -v sha256sum >/dev/null 2>&1; then
+            hash_cmd=(sha256sum)
+          else
+            hash_cmd=(shasum -a 256)
+          fi
           for file in *.msi *.deb *.dmg; do
             [ -e "$file" ] || continue
-            shasum -a 256 "$file" > "$file.sha256"
+            "${hash_cmd[@]}" "$file" > "$file.sha256"
           done
           ls -la
 
