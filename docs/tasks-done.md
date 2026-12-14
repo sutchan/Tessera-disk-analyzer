@@ -1,6 +1,6 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-14 21:45（Asia/Shanghai）
+> 最后更新：2026-12-14 22:03（Asia/Shanghai）
 
 ## 2026-12-14
 
@@ -17,6 +17,18 @@
 - [x] **门禁与版本边界**：本轮完成后 `cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo check --no-default-features --all-targets`、`cargo test --all-targets`（66 lib + 27 GUI + 10 CLI = 103 项）全通过；全部 Rust 源文件 ≤200 行。新增依赖 `ctrlc 3.5.4`（含 `nix 0.32.0`），已入 `Cargo.toml`/`Cargo.lock`。按 `docs/versioning.md`，纯缺陷/重构不 bump 版本（保持 `0.4.4`），未打 tag、未发 Release。
 - [x] **任务板事实复核（20:43）**：`docs/wiki/` 的 9 个源文件在远端 `main` 的 raw URL 均返回 200，源文件已推送，无须重复推送；Wiki 仓库仍返回 404，GitHub 社交预览的 og:image 与本地 `docs/social-preview.png` 目视比对确认为旧图，两项仍需登录 Web UI 处理，维持 P2 阻塞。原 `docs/tasks.md` 中 2026-12-08 与 2026-12-01 的时间戳进度日志按 SSOT 规则原文迁入本归档。
 - [x] **任务板复核（21:45）**：对外阻塞项做最后可自动化验证——Wiki 仓库大小写两种 URL 均 404；GraphQL 270 个 mutation 无 wiki/social 字段；Web Basic Auth 无法取得会话与 CSRF；以 `docs/wiki/` 首次 push 初始化 Wiki 仍返回 `Repository not found`；GitHub REST 无社交预览图更新端点。两项确认只能由管理员在 Web UI 完成，维持 P2 阻塞并保留原条目。
+
+### 三平台安装包流水线落地
+
+> 来源：`docs/tasks.md` 的 P2「安装包（MSI / DMG / DEB）」条目；本条完成「三平台打包链」这一解除阻塞条件，签名与公证凭据部分仍在 `docs/tasks.md` 保留。
+
+- [x] **MSI（Windows x64）**：`packaging/wix/main.wxs` 用 WiX v3 定义安装包（固定 UpgradeCode 与四个组件 GUID、安装到 `Program Files\Tessera`、开始菜单快捷方式、`ARPPRODUCTICON` 用 `assets/brand/tessera.ico`、WixUI_InstallDir 安装目录与许可证页）；`scripts/build_msi.py` 负责定位 WiX、暂存载荷、把 MIT LICENSE 转成 RTF、编译链接，可选 `signtool` 签名。
+- [x] **DEB（Linux x64）**：`scripts/build_deb.py` 用纯 Python 生成标准 ar 归档（`debian-binary` / `control.tar.gz` / `data.tar.gz`），不含 `control` 与 `md5sums`，文件树为 `/usr/bin/tessera`、`/usr/bin/tessera-cli`、`/usr/share/applications/tessera.desktop`、hicolor 图标与 `/usr/share/doc/tessera/copyright`；不依赖 `dpkg-deb`，保证 Windows 开发机与 Linux CI 产出一致。
+- [x] **DMG（macOS arm64）**：`scripts/build_dmg.sh` 组装 `Tessera.app`（`Info.plist`、`Contents/MacOS`、`Contents/Resources/LICENSE`），用 `iconutil` 把 `assets/brand/tessera-icon-*.png` 合成 `tessera.icns`，`hdiutil` 生成压缩 DMG 并附 `/Applications` 软链；可选 `codesign --options runtime` 与 `notarytool` 公证装订。
+- [x] **CI 接入**：`release.yml` 新增 `installer` 矩阵作业（Windows 装 WiX v3.14 便携版 → MSI，Ubuntu → DEB，macOS → DMG），产物经 `publish` 作业随 Release 一起发布；安装包作业失败不阻断免安装包发布（`publish` 以 `needs.dist.result` 判定），并支持 `workflow_dispatch` 手动验证而不打 tag。`ci.yml` 的 `check` 矩阵在既有 release 构建后顺带重建 MSI 与 DEB，让打包回归在 PR 暴露且不重复编译。
+- [x] **签名与公证钩子**：Windows `signtool`（RFC 3161 时间戳）、macOS `codesign` + `notarytool` 均以 GitHub Secrets 为条件启用，缺失时产出未签名产物并在日志中明示，不做隐式降级；凭据只经环境变量进入构建进程。
+- [x] **本地验证**：MSI 以 WiX v3.14 构建成功（3,362,816 字节，candle/light 零告警），`msiexec /a` 行政解包退出码 0，`tessera.exe`、`tessera-cli.exe`、`LICENSE` 三件套齐全，两个二进制 MD5 与构建产物一致；DEB 反解出三个 ar 成员，control 字段完整，`/usr/bin/*` 权限 0755、资源 0644。
+- [x] **门禁与文档**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test --all-targets`（66 lib + 27 GUI + 10 CLI = 103 项）全通过，全部 Rust 源文件 ≤200 行；`pyyaml` 解析 `CITATION.cff` 通过；新增 `docs/installer.md` 并登记进 `docs/README.md` 索引，`docs/repository-seo.md` 补记 Wiki 与社交预览的实测结论，CHANGELOG 记录 Added / Changed。按 `docs/versioning.md`，新增打包能力但不改变发布身份，版本保持 `0.4.4`，未打 tag、未发 Release。
 
 ### 任务板状态日志（从 tasks.md 迁移）
 

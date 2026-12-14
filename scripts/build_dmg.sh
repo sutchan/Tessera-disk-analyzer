@@ -75,9 +75,6 @@ PLIST
 ICONSET="$STAGE/Tessera.iconset"
 mkdir -p "$ICONSET"
 BRAND="$REPO_ROOT/assets/brand"
-copy_icon() { # 尺寸 输出名
-  sips -z "$1" "$1" "$BRAND/tessera-icon-$2.png" --out "$ICONSET/$3" >/dev/null 2>&1 || true
-}
 cp "$BRAND/tessera-icon-16.png" "$ICONSET/icon_16x16.png"
 cp "$BRAND/tessera-icon-32.png" "$ICONSET/icon_16x16@2x.png"
 cp "$BRAND/tessera-icon-32.png" "$ICONSET/icon_32x32.png"
@@ -120,6 +117,11 @@ hdiutil create -volname "Tessera ${VERSION}" -srcfolder "$DMG_ROOT" \
   -ov -format UDZO "$OUT" >/dev/null
 
 # ---- 公证 -----------------------------------------------------------------
+# 凭据齐全时默认使用 CI 注册的 tessera-notary 配置；否则跳过公证。
+if [[ -z "${APPLE_NOTARY_PROFILE:-}" && -n "${APPLE_ID:-}" && -n "${APPLE_TEAM_ID:-}" && -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" ]]; then
+  APPLE_NOTARY_PROFILE="tessera-notary"
+fi
+
 if [[ -n "${APPLE_NOTARY_PROFILE:-}" ]]; then
   xcrun notarytool submit "$OUT" --keychain-profile "$APPLE_NOTARY_PROFILE" \
     --wait --timeout 30m

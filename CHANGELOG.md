@@ -8,6 +8,14 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Added
 
+- Cross-platform installers: a WiX v3 definition (`packaging/wix/main.wxs`) with
+  `scripts/build_msi.py` (Windows x64 MSI, stable component GUIDs and upgrade
+  code, Start Menu shortcut, optional `signtool` signing), `scripts/build_deb.py`
+  (Linux x64 DEB, pure-Python `ar` writer so local and CI output match) and
+  `scripts/build_dmg.sh` (macOS arm64 DMG, app bundle, `iconutil` icon, optional
+  `codesign` and `notarytool` notarization). Signing and notarization activate
+  only when the matching GitHub Secrets are present, so unsigned artifacts are
+  produced explicitly rather than silently. Documented in `docs/installer.md`.
 - Two bilingual long-form pages on the showcase: `/guide/` covers disk-space
   triage (reading treemap area, finding large files four ways, filter syntax,
   export formats, known limits, FAQ) and `/cli/` documents every `scan` option,
@@ -20,6 +28,12 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Changed
 
+- The release workflow gained an `installer` matrix job that builds MSI, DEB and
+  DMG next to the portable archives and attaches them to the same GitHub
+  Release; a failing installer no longer blocks the portable-archive release.
+  It can also be triggered manually to validate packaging without cutting a
+  tag. The CI matrix now rebuilds the MSI and DEB from the release artifacts on
+  every push, so packaging regressions surface in pull requests.
 - The headless CLI handles Ctrl-C / SIGTERM gracefully: it flips an interrupt
   flag, calls `Scanner::cancel()` and finishes through the existing cancelled
   export path, so partial text/JSON/CSV/HTML reports and snapshots are written

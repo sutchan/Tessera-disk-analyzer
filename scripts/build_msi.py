@@ -196,6 +196,8 @@ def build_msi(args: argparse.Namespace) -> Path:
             "-nologo",
             "-ext",
             str(wix_bin / "WixUIExtension.dll"),
+            # ICE61 只在允许同版本升级时告警，属于预期行为，予以抑制。
+            "-sice:ICE61",
             f"-dWixUILicenseRtf={license_rtf}",
             "-out",
             str(out),

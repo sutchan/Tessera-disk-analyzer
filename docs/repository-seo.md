@@ -157,6 +157,16 @@ Wiki 的定位是“可被搜索引擎索引的操作手册”，不是 README �
 4. 提交并推送；推送后在 Wiki 页面确认导航、图片和跨页链接。
 5. 每季度检查一次：页面是否过期、版本链接是否仍指向有效 Release、是否出现 README 已删除的功能。
 
+第 1 步不可脚本化。2026-12-14 实测：GitHub REST/GraphQL 均无创建 Wiki 页的接口
+（GraphQL 的 270 个 mutation 无任何 Wiki 相关项），`PATCH has_wiki` 关开一次后
+`repo.wiki.git` 仍返回 404，带凭据直推返回 `remote: Repository not found`。
+因此首帖必须由有写权限的账号在浏览器里完成，之后第 2–4 步即可脚本化执行。
+`docs/wiki/` 的 9 个源文件已随主仓推送到 `main`，可直接复制，无需重新编写。
+
+社交预览的上传同理：GitHub 没有对应的 REST/GraphQL 端点，只能在仓库
+Settings → Social preview 手动上传 `docs/social-preview.png`（1280×640）。
+上传后用仓库页 `og:image` 是否切换来验证。
+
 内容规则：
 
 - 每个 Wiki 页面只保留一个 H1；
@@ -389,12 +399,12 @@ docs/audits/repository-seo-2026-12-07.json
 
 | 项目 | 状态 | 阻塞原因 | 下一步 |
 | --- | --- | --- | --- |
-| GitHub Wiki 首帖 | 未完成 | GitHub 要求先在 Web UI 创建首个 `Home` 页面，之后 `repo.wiki.git` 才存在 | 由仓库管理员在 Wiki 标签页创建首帖，再推送 `docs/wiki/` |
+| GitHub Wiki 首帖 | 未完成 | GitHub 要求先在 Web UI 创建首个 `Home` 页面，之后 `repo.wiki.git` 才存在。2026-12-14 实测：GraphQL 的 270 个 mutation 中无任何 Wiki 相关接口；`PATCH has_wiki` 关开一次后 `repo.wiki.git` 仍返回 404；带凭据直推返回 `remote: Repository not found` | 由仓库管理员在 Wiki 标签页创建首帖，再推送 `docs/wiki/`（`docs/wiki/README.md` 有完整步骤） |
 | v0.4.3 Release 正文 | 已完成 | 已用 `docs/release-notes/v0.4.3.md` 替换旧 body（2,537 字符、3 个小标题） | 下次发版沿用模板 |
-| GitHub 社交预览 | 未完成 | 无稳定 API；必须在 Settings → Social preview 上传 | 上传 `docs/social-preview.png` 并验证 `og:image` |
+| GitHub 社交预览 | 未完成 | 无稳定 API；必须在 Settings → Social preview 上传。2026-12-14 实测：当前 `og:image` 指向 `repository-images.githubusercontent.com` 上已上传的旧版自定义图（v0.4.1 设计，含旧 slug `sutchan/Tessera`）；仓库内 `docs/social-preview.png` 为新版设计但仍标注 0.4.3 | 上传 `docs/social-preview.png`（先确认图内版本标注与当前 `VERSION` 一致）并复核 `og:image` 已切换 |
 | 站点部署 | 已完成 | `e59e867` 推送后线上 title/canonical/hreflang/JSON-LD/OG 已更新，社交图与 sitemap 均 200 | 后续按发布流程复测 |
 | 通用词排名 | 未达成 | 新仓库缺少外部引用、Star、时间和内容生态 | 持续发布技术文章、在相关社区提供真实帮助、争取自然外链 |
-| `CITATION.cff` 解析 | 未验证 | 本机 Python 无 `yaml` 模块 | 在 CI 或 GitHub “Cite this repository” 中验证 |
+| `CITATION.cff` 解析 | 已验证 | 2026-12-14 本地用 PyYAML 解析通过，`cff-version`、`message`、`title`、`authors`、`repository-code` 等键齐全 | 后续改动 `CITATION.cff` 后复验 |
 
 风险：
 

@@ -70,6 +70,45 @@ jobs:
       - name: Release build
         run: cargo build --release
 
+      # 安装包构建校验：复用上面的 release 产物，不额外重复编译。
+      - name: Install WiX Toolset v3
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'wix314-binaries.zip'
+          Invoke-WebRequest -Uri 'https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip' -OutFile $zip
+          $dest = Join-Path $env:RUNNER_TEMP 'wix'
+          Expand-Archive -Path $zip -DestinationPath $dest -Force
+          "WIX_BIN=$dest" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Build MSI installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION).Trim()
+          python scripts/build_msi.py `
+            --bin-dir target/release `
+            --version $version `
+            --out "dist/tessera-$version-windows-x64.msi"
+
+      - name: Build DEB installer
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          version="$(cat VERSION)"
+          python3 scripts/build_deb.py \
+            --bin-dir target/release \
+            --version "$version" \
+            --arch x86_64 \
+            --out "dist/tessera-$version-linux-x64.deb"
+
+      - name: Verify DEB installer
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb
+
   site:
     name: site seo/geo
     runs-on: ubuntu-latest
