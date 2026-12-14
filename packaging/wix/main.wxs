@@ -32,7 +32,7 @@
     <Icon Id="TesseraAppIcon" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="TesseraAppIcon" />
     <Property Id="ARPHELPLINK" Value="https://tessera.appti.cn" />
-    <Property Id="ARPNOMODIFY" Value="1" />
+    <!-- ARPNOMODIFY 由 WixUI_InstallDir 扩展定义，此处不可重复声明 -->
     <Property Id="LICENSEURL" Value="https://github.com/sutchan/Tessera-disk-analyzer/blob/main/LICENSE" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/sutchan/Tessera-disk-analyzer" />
 

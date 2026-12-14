@@ -40,7 +40,8 @@ All notable changes to Tessera are recorded here. The format follows
 - Task board hygiene: completed code-review items were archived with their
   full fields and exit conditions; the two remaining externally blocked
   items were re-evaluated and timestamped, and older progress logs moved
-  out of `docs/tasks.md` into `docs/tasks-done.md`.
+  out of `docs/tasks.md` into `docs/tasks-done.md`. A follow-up check
+  exhausted Wiki/social-preview automation paths and kept both blocked.
 
 - Showcase crawl surfaces: `robots.txt` explicitly allows ten AI crawlers and
   declares the sitemap; `sitemap.xml` lists only canonical URLs with full

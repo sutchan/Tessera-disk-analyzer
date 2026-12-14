@@ -1,6 +1,6 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-14 20:43（Asia/Shanghai）
+> 最后更新：2026-12-14 21:45（Asia/Shanghai）
 
 ## 2026-12-14
 
@@ -16,6 +16,16 @@
 - [x] **命名与魔法数字收敛**（原 P3）：`reveal` 树内定位与文件管理器选中二义。完成：`App::reveal` 改名 `reveal_in_tree`，新增 `FileManagerAction::{Select,OpenContainer}` 枚举替换 `Option<bool>`，UI 按钮返回枚举；`src/ui/panels/toolbar_metrics.rs` 提取工具栏高度/按钮宽度/输入夹取等具名常量。交互行为不变。退出条件已满足：无旧名残留、几何常量化、测试全过。
 - [x] **门禁与版本边界**：本轮完成后 `cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo check --no-default-features --all-targets`、`cargo test --all-targets`（66 lib + 27 GUI + 10 CLI = 103 项）全通过；全部 Rust 源文件 ≤200 行。新增依赖 `ctrlc 3.5.4`（含 `nix 0.32.0`），已入 `Cargo.toml`/`Cargo.lock`。按 `docs/versioning.md`，纯缺陷/重构不 bump 版本（保持 `0.4.4`），未打 tag、未发 Release。
 - [x] **任务板事实复核（20:43）**：`docs/wiki/` 的 9 个源文件在远端 `main` 的 raw URL 均返回 200，源文件已推送，无须重复推送；Wiki 仓库仍返回 404，GitHub 社交预览的 og:image 与本地 `docs/social-preview.png` 目视比对确认为旧图，两项仍需登录 Web UI 处理，维持 P2 阻塞。原 `docs/tasks.md` 中 2026-12-08 与 2026-12-01 的时间戳进度日志按 SSOT 规则原文迁入本归档。
+- [x] **任务板复核（21:45）**：对外阻塞项做最后可自动化验证——Wiki 仓库大小写两种 URL 均 404；GraphQL 270 个 mutation 无 wiki/social 字段；Web Basic Auth 无法取得会话与 CSRF；以 `docs/wiki/` 首次 push 初始化 Wiki 仍返回 `Repository not found`；GitHub REST 无社交预览图更新端点。两项确认只能由管理员在 Web UI 完成，维持 P2 阻塞并保留原条目。
+
+### 任务板状态日志（从 tasks.md 迁移）
+
+> 以下为 2026-12-14 20:37 / 20:43 留在主清单的状态日志，按 SSOT 规则原文迁入归档；前两条对应「GitHub 仓库 SEO / GEO 收口」，后两条对应「安装包（MSI / DMG / DEB）」。主清单现仅保留 21:45 最新复核结论与解除条件。
+
+- 优先级复核（2026-12-14 20:37）：维持 P2；仅剩两项外部收口，不影响产品功能。
+- 事实复核（2026-12-14 20:43）：`docs/wiki/` 的 9 个源文件已推送至远端 `main`（`raw.githubusercontent.com/.../docs/wiki/*.md` 均返回 200），无需重复推送；远端社交预览图经 og:image 与本地 `docs/social-preview.png` 目视比对确认为旧版。
+- 优先级复核（2026-12-14 20:37）：维持 P2；不影响源码与静态展示页交付，仅为发布形态补齐。
+- 状态复核：本环境无 `signtool` / `osslsigncode`、`hdiutil` / `create-dmg`、`dpkg-deb`、WiX、Docker；无代码签名证书与 Apple 公证凭据。缺少外部资源与工具链，无法构建、签名、公证与验证产物，维持暂缓。
 
 ## 2026-12-12
 
