@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tessera Windows MSI 定义（WiX v3 工具集）。
+
+  预处理器变量（由 scripts/build_msi.py 传入）：
+    ProductVersion  语义版本号，例如 0.4.4（仅数字三段）
+    BinDir          已构建的二进制目录（内含 tessera.exe / tessera-cli.exe）
+    IconPath        绝对路径，指向 assets/brand/tessera.ico
+    UpgradeCode     主升级标识，保持稳定以便覆盖升级
+
+  组件 GUID 与 UpgradeCode 必须长期稳定：改动会导致旧版本无法被识别为可升级。
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="Tessera"
+           Language="1033"
+           Version="$(var.ProductVersion)"
+           Manufacturer="Tessera Project"
+           UpgradeCode="$(var.UpgradeCode)">
+
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Description="Tessera — cross-platform disk space treemap analyzer"
+             Comments="Tessera analyses disk usage locally. No telemetry, no uploads." />
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Tessera is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="TesseraAppIcon" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="TesseraAppIcon" />
+    <Property Id="ARPHELPLINK" Value="https://tessera.appti.cn" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="LICENSEURL" Value="https://github.com/sutchan/Tessera-disk-analyzer/blob/main/LICENSE" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/sutchan/Tessera-disk-analyzer" />
+
+    <!-- 用户可自行选择安装目录 -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="Tessera">
+          <Component Id="GuiBinary" Guid="6F1C2A83-4B5E-4D97-A0C3-7E9B1D4F5820">
+            <File Id="TesseraExe" Name="tessera.exe" Source="$(var.BinDir)\tessera.exe" KeyPath="yes" />
+          </Component>
+          <Component Id="CliBinary" Guid="9D2E7B41-3C68-4A15-8F2B-5C0A9E6D7B31">
+            <File Id="TesseraCliExe" Name="tessera-cli.exe" Source="$(var.BinDir)\tessera-cli.exe" KeyPath="yes" />
+          </Component>
+          <Component Id="LicenseFile" Guid="2A5F0C93-8B47-4D6E-B1A8-3F9D2C7E6054">
+            <File Id="LicenseTxt" Name="LICENSE" Source="$(var.BinDir)\LICENSE" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="AppShortcutFolder" Name="Tessera">
+          <Component Id="StartMenuShortcut" Guid="5C8B3D20-1F6A-4E97-B2D5-0A7E4C9F3816">
+            <Shortcut Id="StartMenuTessera"
+                      Name="Tessera"
+                      Description="See where your disk space went."
+                      Target="[INSTALLFOLDER]tessera.exe"
+                      WorkingDirectory="INSTALLFOLDER"
+                      Icon="TesseraAppIcon" />
+            <RemoveFolder Id="RemoveAppShortcutFolder" On="uninstall" />
+            <RegistryValue Root="HKCU" Key="Software\Tessera" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="MainFeature" Title="Tessera" Level="1" ConfigurableDirectory="INSTALLFOLDER">
+      <ComponentRef Id="GuiBinary" />
+      <ComponentRef Id="CliBinary" />
+      <ComponentRef Id="LicenseFile" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <UIRef Id="WixUI_InstallDir" />
+    <Property Id="WIXUI_INSTALLDIR_PROPERTY" Value="INSTALLFOLDER" />
+  </Product>
+</Wix>

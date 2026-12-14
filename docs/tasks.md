@@ -1,7 +1,7 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-14 20:43（Asia/Shanghai）
+> 最后更新：2026-12-14 21:45（Asia/Shanghai）
 
 ## 进行中
 
@@ -12,14 +12,12 @@
 ### P2 — 阻塞：外部凭据 / 工具链
 
 - [ ] **GitHub 仓库 SEO / GEO 收口**：主体优化已完成（仓库改名 `sutchan/tessera-disk-analyzer`、中英文 README、`CITATION.cff`、`llms.txt`、逐页元数据/结构化数据、审计脚本与 CI、v0.4.3 Release 正文、品牌查询进入 GitHub top 6；详见 [tasks-done.md 2026-12-08 / 2026-12-10](tasks-done.md)）。
-  - 优先级复核（2026-12-14 20:37）：维持 P2；仅剩两项外部收口，不影响产品功能。
-  - 事实复核（2026-12-14 20:43）：`docs/wiki/` 的 9 个源文件已推送至远端 `main`（`raw.githubusercontent.com/.../docs/wiki/*.md` 均返回 200），无需重复推送；远端社交预览图经 og:image 与本地 `docs/social-preview.png` 目视比对确认为旧版。
+  - 复核（2026-12-14 21:45）：维持 P2 阻塞。`docs/wiki/` 9 个源文件已在远端 `main`（raw 均 200），无须重复推送；远端社交预览仍为旧图。新增实证：Wiki 仓库大小写两种 URL 均 404，GraphQL 270 个 mutation 无 wiki/social 字段，Web Basic Auth 无法取得会话与 CSRF，以 `docs/wiki/` 首次 push 初始化仍失败；两项只能由管理员登录 GitHub Web UI 处理。
   - 剩余项：① GitHub Wiki 首帖——实测 Wiki 未初始化（`repo.wiki.git` 返回 404），GitHub 要求先在 Web UI 创建 `Home` 首帖后该仓库才存在，API 与直接 push 均无法创建；首帖创建后再用现有 `docs/wiki/` 源同步。② GitHub 社交预览图仍为旧图，需在仓库 Settings 手动上传，REST API 无对应端点。
   - 解除阻塞条件：管理员在 Web UI 创建 Wiki 首帖并同步现有 `docs/wiki/`（脚本见 `docs/repository-seo.md` §落地步骤），再在 Settings 上传新预览图；完成后迁移至 [tasks-done.md](tasks-done.md)。
 
 - [ ] **安装包（MSI / DMG / DEB）**：依赖 Windows 代码签名证书、macOS 公证与 Linux 打包链，**暂缓**；当前以 Windows x64 免安装 zip + 源码构建承接。
-  - 优先级复核（2026-12-14 20:37）：维持 P2；不影响源码与静态展示页交付，仅为发布形态补齐。
-  - 状态复核：本环境无 `signtool` / `osslsigncode`、`hdiutil` / `create-dmg`、`dpkg-deb`、WiX、Docker；无代码签名证书与 Apple 公证凭据。缺少外部资源与工具链，无法构建、签名、公证与验证产物，维持暂缓。
+  - 复核（2026-12-14 21:45）：维持 P2 暂缓；本环境仍无 `signtool` / `osslsigncode`、`hdiutil` / `create-dmg`、`dpkg-deb`、WiX、Docker，也无代码签名证书与 Apple 公证凭据，无法构建、签名、公证与验收，不作完成标记。
   - 解除阻塞条件：① 提供 Rust 1.95 工具链与三平台打包链；② 提供代码签名证书与 Apple 公证账号；③ 在具备条件的机器/CI 完成构建、签名、公证与验收。
   - 退出条件：产出经签名 / 公证的 MSI、DMG、DEB，上传 Release 并完成安装冒烟后，方可标记完成并迁入 [tasks-done.md](tasks-done.md)。
 
