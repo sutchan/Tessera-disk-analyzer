@@ -1,6 +1,6 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-15 11:20（Asia/Shanghai）
+> 最后更新：2026-12-15 16:44（Asia/Shanghai）
 
 ## 2026-12-15
 
@@ -18,6 +18,14 @@
 - [x] **社交预览图版本对齐**：`docs/social-preview.png` 与 `site/assets/social-preview.png` 的两处版本标注由 0.4.3 更新为 0.4.4（应用窗口内 `Tessera v0.4.4`、整图右下角 `TESSERA 0.4.4 / WINDOWS X64`），与 `VERSION` 一致；两文件均为 1280×640、231,435 B，低于 1 MB 上限。`docs/repository-seo.md` 的未完成项同步标注新图已就绪，剩余仅为 Settings 手动上传。
 - [x] **DEB 维护者地址**：`scripts/deb_format.py` 的 control 元数据由 `Tessera Project <noreply@tessera.appti.cn>` 改为真实维护者 `Sut <xepinchan@qq.com>`；`docs/installer.md` 的已知限制删除“占位邮箱”说明。按 `docs/versioning.md`，打包元数据修正不切版本，版本保持 `0.4.4`。
 - [x] **任务板日志归档**：将 `docs/tasks.md` 中 2026-12-14 的 21:45 / 22:03 / 22:32 历史进度日志原文迁入下方归档，主清单只保留 2026-12-15 11:20 的当前状态与解除条件，消除两处状态漂移。
+
+### 剩余任务优先级重估（16:44）
+
+> 本次按状态字段复核任务板：主清单无 `- [x]` 条目，已完成任务全部在档，无须迁移；仅两项 `- [ ]` 阻塞项。五项独立取证后重估优先级与状态，结论归档于此，主清单同步为当前状态。
+
+- 复核（2026-12-15 16:44）：**GitHub 仓库 SEO / GEO 收口由 P2 下调为 P3**。理由——产品功能、构建与对外发布物已完整，剩余均为管理员 Web UI 一次性操作或长期外部信号，不阻塞使用。五路取证：① 仓库 REST 显示 `has_wiki: true`，但 `git ls-remote .../REPO.wiki.git` 仍返回 `Repository not found`；② 访问 `/wiki` 与 `/wiki/_new`（含 PAT Basic Auth）均 302 回仓库主页，页面无 `authenticity_token`、无表单；③ IDE 内置浏览器为未登录态（Sign in 链接、You must be signed in 提示）；④ GraphQL mutation introspection 400 且无任何 Wiki / social preview 写入字段；⑤ WebSearch 确认截至 2026-12 GitHub 官方无 Wiki 页面创建或 social preview 上传的 REST / GraphQL API。审计实测 25/27 通过，失败项 `wiki.pages` 0/≥5 与 `search.generic` 0/≥1；后者属外部信号（反向链接、star、引用），按季度复测，不作一次性收口门禁。
+- 复核（2026-12-15 16:44）：**安装包签名 / 公证维持 P2**。仓库 Actions Secrets 实测 `total_count: 0`，`WINDOWS_CERTIFICATE_*` 与 `APPLE_*` 均未提供；公开 API / PAT Basic Auth / 浏览器会话均无法代签或绕过，三平台未签名产物已随 Release 发布。凭据为付费代码签名证书与 Apple 开发者账号，只能由管理员注入 Secrets 后重跑 release workflow，本轮无法推进完成。
+- 结论：两项均维持未完成（`- [ ]`），主清单时间戳更新为 2026-12-15 16:44；无条目迁移（已完成项此前已全部归档），两文档无遗漏、无重复。
 
 > 以下为从 `docs/tasks.md` 主清单迁出的历史进度日志（原文保留）；前四条对应「GitHub 仓库 SEO / GEO 收口」，后六条对应「安装包（MSI / DMG / DEB）」。
 

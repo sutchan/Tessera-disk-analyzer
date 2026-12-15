@@ -28,6 +28,12 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Changed
 
+- Task board re-evaluation: the remaining GitHub SEO/GEO wrap-up drops from P2
+  to P3, since product/build/release surfaces are complete and what remains is
+  a one-time admin Web UI step (Wiki first page, social preview upload) plus a
+  long-term external-signal goal. Installer signing/notarization stays P2 and
+  still waits on repository Secrets (verified empty). All findings are recorded
+  in `docs/tasks.md` and `docs/tasks-done.md`. Version stays `0.4.4`.
 - Two dependency patches land without touching the manifest constraints:
   `sysinfo` 0.40.4 → 0.40.5 (fixes the build on older macOS versions) and
   `serde_json` 1.0.154 → 1.0.157. `Cargo.lock` is the only changed file.
