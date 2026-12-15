@@ -1,7 +1,7 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-15 18:23（Asia/Shanghai）
+> 最后更新：2026-12-15 21:42（Asia/Shanghai）
 
 ## 进行中
 
@@ -12,19 +12,19 @@
 ### P2 — 阻塞：外部凭据 / 人工 Web 操作
 
 - [ ] **安装包（MSI / DMG / DEB）**：**打包链已落地**，剩余仅签名与公证凭据。
-  - 状态（2026-12-15 18:23）：维持 P2 阻塞。打包链与产物已完整落地（详见 [tasks-done.md](tasks-done.md) 2026-12-14），仅剩签名 / 公证凭据；仓库 Actions Secrets 实测 0 项，无法代签。逐步操作见 [handoff.md](handoff.md) §3。
+  - 状态（2026-12-15 21:42）：维持 P2 阻塞，优先级复核后不变。打包链与产物已完整落地（详见 [tasks-done.md](tasks-done.md) 2026-12-14），仅剩签名 / 公证凭据；本次 `py -3 scripts/check_external_gates.py` 实测 `signing_secrets` 仍 BLOCK（缺 7 项 Secrets），`git ls-remote` 复核 `<repo>.wiki.git` 仍 404。凭据为付费证书与 Apple 开发者账号，无法代签。逐步操作见 [handoff.md](handoff.md) §3。
   - 解除阻塞条件：仓库 Secrets 提供 `WINDOWS_CERTIFICATE_B64` / `WINDOWS_CERTIFICATE_PASSWORD`，以及 `APPLE_CERT_P12_BASE64` / `APPLE_CERT_PASSWORD` / `APPLE_ID` / `APPLE_TEAM_ID` / `APPLE_APP_SPECIFIC_PASSWORD` 后重跑 release workflow。逐步操作见 [handoff.md](handoff.md) §3；`py -3 scripts/check_external_gates.py` 可一键核验就绪状态。
   - 退出条件：产出经签名 / 公证的 MSI、DMG、DEB，上传 Release 并完成安装冒烟后，方可标记完成并迁入 [tasks-done.md](tasks-done.md)。
 
 ### P3 — 阻塞：管理员 Web UI 一次性操作 / 长期信号
 
 - [ ] **GitHub 仓库 SEO / GEO 收口**：主体优化已完成（仓库改名 `sutchan/tessera-disk-analyzer`、中英文 README、`CITATION.cff`、`llms.txt`、逐页元数据/结构化数据、审计脚本与 CI、v0.4.4 Release 正文、品牌查询进入 GitHub top 6；详见 [tasks-done.md 2026-12-08 / 2026-12-10](tasks-done.md)）。
-  - 状态（2026-12-15 18:23）：优先级 P2 → **P3**（详见 [tasks-done.md](tasks-done.md)「剩余任务优先级重估」）。产品功能与发布物已完整，剩余为管理员 Web UI 一次性操作（Wiki 首帖、社交预览上传）与长期外部信号，不影响构建/发布/使用；六项取证确认无自动化接口（含系统 Chrome profile 会话失效），审计 25/27 通过。逐步操作见 [handoff.md](handoff.md) §1/§2。
+  - 状态（2026-12-15 21:42）：维持 **P3** 阻塞，优先级复核后不变（详见 [tasks-done.md](tasks-done.md)「剩余任务优先级重估」）。产品功能与发布物已完整，剩余为管理员 Web UI 一次性操作（Wiki 首帖、社交预览上传）与长期外部信号，不影响构建/发布/使用；六项取证确认无自动化接口（含系统 Chrome profile 会话失效），审计 25/27 通过。本次门禁实测 `wiki_first_page`（wiki.git 404）、`social_preview`（仍指向旧图）均 BLOCK；REST 未带凭证返回 401，`has_wiki=true` 但 wiki 未初始化。逐步操作见 [handoff.md](handoff.md) §1/§2。
   - 解除阻塞条件：管理员在 Web UI 创建 Wiki 首帖并同步现有 `docs/wiki/`（脚本见 [repository-seo.md](repository-seo.md) §5），再在 Settings → Social preview 上传 `docs/social-preview.png`；复核 `og:image` 已切换后迁移至 [tasks-done.md](tasks-done.md)。`search.generic` 属长期信号（反向链接、star、引用），按季度复测，不作为一次性收口门禁。逐步操作与一键同步脚本见 [handoff.md](handoff.md) §1/§2。
 
 ## 已完成
 
-全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-15 sysinfo / serde_json 补丁升级、2026-12-14 三平台安装包流水线、eframe 0.38 升级适配与 P3 六项遗留收口、2026-12-12 代码审查、2026-12-10 展示站 SEO / GEO、2026-12-08 审查修复与 0.4.4 发布、2026-12-06 版本管理、2026-12-02 品牌资产与应用图标等归档摘要），本清单不再重复保留。
+全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-15 代码健壮性加固与源码拆分、sysinfo / serde_json 补丁升级、2026-12-14 三平台安装包流水线、eframe 0.38 升级适配与 P3 六项遗留收口、2026-12-12 代码审查、2026-12-10 展示站 SEO / GEO、2026-12-08 审查修复与 0.4.4 发布、2026-12-06 版本管理、2026-12-02 品牌资产与应用图标等归档摘要），本清单不再重复保留。
 
 ## 已知限制
 

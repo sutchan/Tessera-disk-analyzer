@@ -167,6 +167,15 @@ All notable changes to Tessera are recorded here. The format follows
   a single source of truth. `src/model/tree.rs` is split so its query helpers
   live in `src/model/tree/lookup.rs`, keeping every source file ≤200 lines.
 
+### Docs
+
+- Task-board SSOT pass: archived the completed code-hardening and source-split
+  work into `docs/tasks-done.md`, re-evaluated the two remaining externally
+  blocked items (installer signing P2, repository SEO/GEO P3) with fresh gate
+  evidence, and refreshed both documents' status fields to 2026-12-15 21:42.
+  No completion was claimed for items that still require administrator Web UI
+  actions or signing Secrets. Version stays `0.4.4`.
+
 ## [0.4.4] - 2026-12-08
 
 ### Added

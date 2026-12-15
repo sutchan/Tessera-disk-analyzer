@@ -1,8 +1,19 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-15 18:23（Asia/Shanghai）
+> 最后更新：2026-12-15 21:42（Asia/Shanghai）
 
 ## 2026-12-15
+
+### 代码健壮性加固与源码行数治理（21:42）
+
+> 来源：用户「审查代码并修复 bug / 语法 / 安全 / 性能问题、对齐规范、拆分超 200 行源文件、推送」授权；无新增发布产物，`VERSION` 保持 `0.4.4`，变更写入 CHANGELOG `[Unreleased]`。
+
+- [x] **编译错误与健壮性**：修复 `src/app/session.rs` 快照写入在持有 `self.tree` 借用时调用 `&mut self` 方法的 E0502 编译错误（先克隆树再 join 旧 writer，避免写错误被丢弃与并发竞争）；`Tree::finalize`、`filtered_sizes`、`TagSet::hits` 增加访问去重守卫，畸形环树不再无限扩张遍历栈，新增 `finalize_terminates_on_a_malformed_cycle` 回归测试。
+- [x] **非 UTF-8 路径**：GUI 与 `tessera-cli` 入口改用 `std::env::args_os()`，CLI 解析器改为 `OsString` 泛型，非 UTF-8 路径不再 panic；值仅在类型选项需要文本时才转字符串。
+- [x] **展示页内容与无障碍**：纠正 egui 0.37→0.38、删去“无 Ctrl-C”旧说法、压缩 / 稀疏 / 去重 FAQ 改为“磁盘占用可能被高估”、下载文案改为三平台免安装包、13 ms 标注 debug 构建口径；导航 / 主题 / 语言控件统一 kebab-case 语义 ID，补本地化 ARIA 标签与 `aria-checked`。
+- [x] **源码 ≤200 行治理**：`scripts/seo/`、`scripts/versioning/` 拆包（原 4 个脚本保留薄入口）、`tree.rs` 查询方法拆到 `tree/lookup.rs`；展示页内联 CSS / JS 外置为 `site/assets/*.css` / `*.js`。全仓 `.rs/.py/.js/.css` 均 ≤200 行。版本面 `showcase English lead` 同步重定向到外置后的 `site/assets/index.js`。
+- [x] **门禁与验证**：`cargo fmt --check`、`cargo check --all-targets`、`cargo test --all-targets`（67+27+10=104 项）、`cargo check --no-default-features`、`cargo clippy --all-targets --all-features -- -D warnings`、`py -3 scripts/version.py check`（13 面一致）、`py -3 scripts/site_seo_audit.py --strict`（0 错误 / 0 警告）、全 `.js` `node --check`、Python `py_compile` 全通过；浏览器实测三页 CSS / 语言切换 / 主题切换正常、零控制台错误。修复版本面路径后随 `5f6a67e` 推送 `origin main`，工作区干净。
+- [x] **任务板复核（21:42）**：按状态字段复核——主清单无 `- [x]` 条目，两项未完成均为外部阻塞（安装包签名 P2、仓库 SEO / GEO P3）。逐项重评优先级不变：`py -3 scripts/check_external_gates.py` 实测三项全 BLOCK（wiki.git 404、社交图旧图、7 项 Secrets 缺失），`curl` 未带凭证 `/user` 返回 401，`has_wiki=true` 但 wiki 未初始化，`git ls-remote <repo>.wiki.git` 仍 404。均为管理员 Web UI / 付费凭据外部动作，无法代办，不作完成标记。本次为纯文档复核，版本保持 `0.4.4`。
 
 ### sysinfo / serde_json 补丁升级
 
