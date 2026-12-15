@@ -1,7 +1,6 @@
-use std::collections::BinaryHeap;
+use std::collections::HashSet;
 use std::path::PathBuf;
 
-use super::helpers::category_index;
 use super::kinds::NodeId;
 use super::node::Node;
 
@@ -100,6 +99,9 @@ impl Tree {
     /// Aggregate child sizes into their parents, bottom-up, without recursion.
     pub fn finalize(&mut self) {
         let mut stack: Vec<(NodeId, bool)> = vec![(self.root, false)];
+        // A hand-built Tree may contain a cycle; visit each id only once so a
+        // malformed node list cannot make this walk grow without bound.
+        let mut seen: HashSet<NodeId> = HashSet::new();
         while let Some((id, visited)) = stack.pop() {
             if visited {
                 let mut size = self.node(id).own_size;
@@ -127,10 +129,12 @@ impl Tree {
                 node.errors = errors;
                 node.streams = streams;
                 node.stream_bytes = stream_bytes;
-            } else {
+            } else if seen.insert(id) {
                 stack.push((id, true));
                 for &child in &self.node(id).children {
-                    stack.push((child, false));
+                    if !seen.contains(&child) {
+                        stack.push((child, false));
+                    }
                 }
                 if self.node(id).is_dir() {
                     // own_size for folders = sum of directly attached files,
@@ -154,45 +158,5 @@ impl Tree {
             });
             nodes[i].children = kids;
         }
-    }
-
-    /// Largest files in the tree, at most `limit` entries.
-    pub fn largest_files(&self, limit: usize) -> Vec<NodeId> {
-        if limit == 0 {
-            return Vec::new();
-        }
-        let mut heap: BinaryHeap<std::cmp::Reverse<(u64, NodeId)>> = BinaryHeap::new();
-        for (idx, node) in self.nodes.iter().enumerate() {
-            if node.kind.is_dir() || node.size == 0 {
-                continue;
-            }
-            let item = std::cmp::Reverse((node.size, idx as NodeId));
-            if heap.len() < limit {
-                heap.push(item);
-            } else if let Some(&std::cmp::Reverse((smallest, _))) = heap.peek() {
-                if node.size > smallest {
-                    heap.pop();
-                    heap.push(item);
-                }
-            }
-        }
-        let mut out: Vec<(u64, NodeId)> = heap
-            .into_iter()
-            .map(|std::cmp::Reverse((size, id))| (size, id))
-            .collect();
-        out.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
-        out.into_iter().map(|(_, id)| id).collect()
-    }
-
-    /// Total bytes per file category across the tree.
-    pub fn category_totals(&self) -> [u64; 9] {
-        let mut totals = [0u64; 9];
-        for node in &self.nodes {
-            if !node.kind.is_dir() {
-                let slot = &mut totals[category_index(node.category)];
-                *slot = slot.saturating_add(node.size);
-            }
-        }
-        totals
     }
 }

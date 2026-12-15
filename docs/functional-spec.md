@@ -220,7 +220,7 @@ Tessera 帮用户在一次本地扫描中回答三个问题：
 | `tessera-cli scan PATH` | 无窗口扫描并输出文本报告 |
 | `--json/--csv/--html/--snapshot` | 导出对应格式 |
 | `--top N` | 终端报告条数，默认 20 |
-| `--min-size SIZE` | 裁剪 JSON 导出树（根保留）；摘要仍为全量 |
+| `--min-size SIZE` | 过滤导出条目：裁剪 JSON 导出树（根保留），并作为 CSV/HTML 的行与矩形大小下限；摘要仍为全量 |
 | `--depth N` | 限制 JSON 树深度 |
 | `--csv-limit N` | 只导出最大 N 个文件；`0` 为全部 |
 | `--threads N` | 扫描线程，0 为自动 |

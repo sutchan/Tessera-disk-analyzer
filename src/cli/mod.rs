@@ -3,6 +3,7 @@
 //! The GUI is the default when no arguments are given; `scan` runs without
 //! opening a window, which makes Tessera usable on servers over SSH.
 
+use std::ffi::{OsStr, OsString};
 use std::path::PathBuf;
 
 use tessera::scanner::ScanOptions;
@@ -32,8 +33,12 @@ pub enum Command {
     Version,
 }
 
-pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Command, String> {
-    let args: Vec<String> = args.into_iter().collect();
+pub fn parse<I, S>(args: I) -> Result<Command, String>
+where
+    I: IntoIterator<Item = S>,
+    S: Into<OsString>,
+{
+    let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
     let Some(first) = args.first() else {
         return Ok(Command::Gui {
             path: None,
@@ -42,18 +47,19 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Command, String>
         });
     };
 
-    match first.as_str() {
+    let shown = first.to_string_lossy();
+    match shown.as_ref() {
         "--help" | "-h" | "help" => Ok(Command::Help),
         "--version" | "-V" | "version" => Ok(Command::Version),
         "scan" => parse_scan(&args[1..]),
         "--shot" | "--views" => parse_gui(&args),
         other if other.starts_with('-') => Err(format!("unknown option '{other}'")),
-        other => {
+        _ => {
             if args.len() > 1 {
                 return Err("only one path can be opened in the GUI".to_string());
             }
             Ok(Command::Gui {
-                path: Some(PathBuf::from(other)),
+                path: Some(PathBuf::from(first.clone())),
                 shot: None,
                 views: 1,
             })
@@ -61,32 +67,31 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Command, String>
     }
 }
 
-fn parse_gui(args: &[String]) -> Result<Command, String> {
+fn parse_gui(args: &[OsString]) -> Result<Command, String> {
     let mut shot = None;
     let mut path = None;
     let mut views = 1usize;
     let mut index = 0usize;
     while index < args.len() {
-        match args[index].as_str() {
+        let shown = args[index].to_string_lossy();
+        match shown.as_ref() {
             "--shot" => {
                 shot = Some(PathBuf::from(value(args, &mut index, "--shot")?));
             }
             "--views" => {
                 let raw = value(args, &mut index, "--views")?;
-                let count: usize = raw
-                    .parse()
-                    .map_err(|_| format!("--views needs a number, not '{raw}'"))?;
+                let count: usize = number(&raw, "--views")?;
                 views = count.clamp(1, 4);
             }
             "--help" | "-h" => return Ok(Command::Help),
             other if other.starts_with('-') => {
                 return Err(format!("unknown option '{other}'"));
             }
-            other => {
+            _ => {
                 if path.is_some() {
                     return Err("only one path can be opened in the GUI".to_string());
                 }
-                path = Some(PathBuf::from(other));
+                path = Some(PathBuf::from(args[index].clone()));
             }
         }
         index += 1;
@@ -94,7 +99,7 @@ fn parse_gui(args: &[String]) -> Result<Command, String> {
     Ok(Command::Gui { path, shot, views })
 }
 
-fn parse_scan(args: &[String]) -> Result<Command, String> {
+fn parse_scan(args: &[OsString]) -> Result<Command, String> {
     if args.is_empty() {
         return Err("`scan` needs a path".to_string());
     }
@@ -114,7 +119,8 @@ fn parse_scan(args: &[String]) -> Result<Command, String> {
     let mut index = 0usize;
 
     while index < args.len() {
-        let arg = args[index].as_str();
+        let shown = args[index].to_string_lossy();
+        let arg = shown.as_ref();
         match arg {
             "--json" => {
                 request.json = Some(PathBuf::from(value(args, &mut index, arg)?));
@@ -129,20 +135,22 @@ fn parse_scan(args: &[String]) -> Result<Command, String> {
                 request.snapshot = Some(PathBuf::from(value(args, &mut index, arg)?));
             }
             "--top" => {
-                request.top = number::<usize>(value(args, &mut index, arg)?, arg)?;
+                request.top = number::<usize>(&value(args, &mut index, arg)?, arg)?;
             }
             "--min-size" => {
-                request.min_size = tessera::format::parse_size(&value(args, &mut index, arg)?)
+                let raw = value(args, &mut index, arg)?;
+                let text = raw.to_string_lossy();
+                request.min_size = tessera::format::parse_size(&text)
                     .ok_or_else(|| "invalid size for --min-size (try 10mb)".to_string())?;
             }
             "--depth" => {
-                request.export_depth = Some(number::<u16>(value(args, &mut index, arg)?, arg)?);
+                request.export_depth = Some(number::<u16>(&value(args, &mut index, arg)?, arg)?);
             }
             "--csv-limit" => {
-                request.csv_limit = Some(number::<usize>(value(args, &mut index, arg)?, arg)?);
+                request.csv_limit = Some(number::<usize>(&value(args, &mut index, arg)?, arg)?);
             }
             "--threads" => {
-                request.opts.threads = Some(number::<usize>(value(args, &mut index, arg)?, arg)?);
+                request.opts.threads = Some(number::<usize>(&value(args, &mut index, arg)?, arg)?);
             }
             "--one-file-system" => request.opts.one_file_system = true,
             "--skip-hidden" => request.opts.skip_hidden = true,
@@ -151,11 +159,11 @@ fn parse_scan(args: &[String]) -> Result<Command, String> {
             other if other.starts_with('-') => {
                 return Err(format!("unknown option '{other}'"));
             }
-            other => {
+            _ => {
                 if path.is_some() {
-                    return Err(format!("unexpected extra path '{other}'"));
+                    return Err(format!("unexpected extra path '{arg}'"));
                 }
-                path = Some(PathBuf::from(other));
+                path = Some(PathBuf::from(args[index].clone()));
             }
         }
         index += 1;
@@ -166,16 +174,18 @@ fn parse_scan(args: &[String]) -> Result<Command, String> {
     Ok(Command::Scan(request))
 }
 
-fn value(args: &[String], index: &mut usize, option: &str) -> Result<String, String> {
+fn value(args: &[OsString], index: &mut usize, option: &str) -> Result<OsString, String> {
     *index += 1;
     args.get(*index)
         .cloned()
         .ok_or_else(|| format!("{option} needs a value"))
 }
 
-fn number<T: std::str::FromStr>(text: String, option: &str) -> Result<T, String> {
-    text.parse::<T>()
-        .map_err(|_| format!("invalid number for {option}: {text}"))
+fn number<T: std::str::FromStr>(text: &OsStr, option: &str) -> Result<T, String> {
+    let shown = text.to_string_lossy();
+    shown
+        .parse::<T>()
+        .map_err(|_| format!("invalid number for {option}: {shown}"))
 }
 
 mod help;

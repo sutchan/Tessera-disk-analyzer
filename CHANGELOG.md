@@ -113,6 +113,35 @@ All notable changes to Tessera are recorded here. The format follows
 - `finalize` and the live preview aggregate over shared child references
   instead of cloning each directory's child list, removing one temporary
   `Vec<NodeId>` allocation per directory per aggregation pass.
+- Bottom-up aggregation (`Tree::finalize`), filtered-size computation and tag
+  hit propagation now visit each node at most once, so a malformed tree with a
+  child cycle terminates instead of growing the traversal stack without bound.
+  Added a `finalize_terminates_on_a_malformed_cycle` regression test.
+- The GUI and `tessera-cli` entry points parse arguments as `OsString`, so a
+  non-UTF-8 path no longer panics before the parser can report an error. Values
+  are kept as `OsString` until a typed option actually needs text.
+- Snapshot saving no longer holds an immutable borrow of the current tree while
+  joining a previous writer; a pending background writer is awaited before a
+  new one starts instead of being detached, so write errors are never silently
+  dropped and two threads cannot race on the same snapshot path.
+
+### Changed
+
+- Showcase content is corrected without changing any published version, file
+  size or SHA value: the stale `egui 0.37` reference and the "no Ctrl-C"
+  claim are gone, the compression/sparse/dedup FAQ now says disk usage may be
+  overstated, the download wording matches the three portable archives that
+  actually ship, and the 13 ms figure is labelled as a debug-build measurement.
+- Navigation/theme/language controls on all three pages use kebab-case semantic
+  ids, and the language and theme toggles carry correct, localised ARIA labels
+  and `aria-checked` state. The audit tooling's inline CSS/JS is split into
+  separate `site/assets` modules so each code file stays within 200 lines; the
+  self-contained, build-free static deployment and SEO contract are unchanged.
+- Python audit/version scripts are split into `scripts/seo/` and
+  `scripts/versioning/` modules behind the original thin entry points; all
+  public commands behave identically and the managed version surfaces remain
+  a single source of truth. `src/model/tree.rs` is split so its query helpers
+  live in `src/model/tree/lookup.rs`, keeping every source file ≤200 lines.
 
 ## [0.4.4] - 2026-12-08
 

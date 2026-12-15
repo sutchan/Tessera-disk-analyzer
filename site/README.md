@@ -42,7 +42,7 @@ python -m http.server 8080
 - `assets/preview-views.png`：四视图 + DLL 颜色标签截图（0.4.1 实拍）
 - `assets/report.png`：单文件 HTML 报告截图（0.4.1 实拍）
 - `assets/social-preview.png`：1280×640 社交分享图，GitHub 与站点的 Open Graph / Twitter 共用
-- `assets/pages.css`：`/guide/` 与 `/cli/` 共用样式（首页仍用内联 CSS）
+- `assets/pages.css`、`assets/pages-components.css`：`/guide/` 与 `/cli/` 共用样式；`assets/index*.css`、`assets/index*.js`：首页拆出的外部样式与脚本（首屏防闪烁启动脚本与 JSON-LD 仍内联）
 - `sitemap.xml`、`robots.txt`、`llms.txt`：搜索引擎与生成式引擎入口
 
 截图由 `tessera --shot` 与当前 HTML 报告实拍生成；UI 大版本变化后应重新生成并覆盖。当前发布版本为 `0.4.4`，下载面板与其 SHA256 已同步。

@@ -5,6 +5,8 @@
 //! content. The set is small on purpose (8 slots, one bit each) and persisted
 //! as a plain text file — no serde, no config database.
 
+use std::collections::HashSet;
+
 use crate::filter::Filter;
 use crate::model::{Node, Tree};
 
@@ -112,6 +114,9 @@ impl TagSet {
         if self.tags.is_empty() {
             return masks;
         }
+        // A hand-built tree could contain a cycle; visit each id only once so a
+        // malformed structure cannot make this walk grow without bound.
+        let mut seen: HashSet<u32> = HashSet::new();
         let mut stack: Vec<(u32, bool)> = vec![(tree.root, false)];
         while let Some((id, visited)) = stack.pop() {
             if visited {
@@ -120,10 +125,12 @@ impl TagSet {
                     mask |= masks[*child as usize];
                 }
                 masks[id as usize] |= mask;
-            } else {
+            } else if seen.insert(id) {
                 stack.push((id, true));
                 for child in tree.children(id) {
-                    stack.push((*child, false));
+                    if !seen.contains(child) {
+                        stack.push((*child, false));
+                    }
                 }
                 let node = tree.node(id);
                 let mut mask = 0u16;

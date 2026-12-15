@@ -32,6 +32,7 @@
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/pages.css">
+  <link rel="stylesheet" href="/assets/pages-components.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -93,7 +94,7 @@
           {
             "@type": "Question",
             "name": "为什么 Tessera 显示的大小和资源管理器不完全一样？",
-            "acceptedAnswer": { "@type": "Answer", "text": "Tessera 统计的是文件逻辑长度。压缩、稀疏、去重文件可能小于实际占用，硬链接会重复计入；NTFS 备用数据流单独统计，不计入文件本体大小。" }
+            "acceptedAnswer": { "@type": "Answer", "text": "Tessera 统计的是文件逻辑长度。压缩、稀疏、去重文件的逻辑长度可能高于实际磁盘占用（被高估），硬链接会重复计入；NTFS 备用数据流单独统计，不计入文件本体大小。" }
           },
           {
             "@type": "Question",
@@ -150,8 +151,8 @@
       <a href="/cli/">CLI</a>
       <a href="/#download"><span class="zh">下载</span><span class="en">Download</span></a>
     </nav>
-    <button class="toggle" id="langToggle" type="button" aria-label="Switch to English">EN</button>
-    <button class="toggle" id="themeToggle" type="button" aria-label="切换深浅色">◐</button>
+    <button class="toggle" id="lang-toggle" type="button" aria-label="切换到英文">EN</button>
+    <button class="toggle" id="theme-toggle" type="button" role="switch" aria-checked="true" aria-label="切换到浅色模式" title="切换到浅色模式">◐</button>
   </div>
 </header>
 
@@ -318,7 +319,7 @@ tessera                       # no argument: open the home folder</code></pre>
         </details>
         <details>
           <summary><span class="zh">为什么和资源管理器显示的大小不一样？</span><span class="en">Why does the size differ from Explorer?</span></summary>
-          <p><span class="zh">Tessera 统计逻辑长度。压缩、稀疏、去重文件可能小于实际占用，硬链接会重复计入；ADS 单独统计。</span><span class="en">Tessera reports logical length. Compressed, sparse or deduplicated files can be smaller on disk, hard links are double counted, and ADS are separate.</span></p>
+          <p><span class="zh">Tessera 统计逻辑长度。压缩、稀疏、去重文件的逻辑长度可能高于实际磁盘占用（被高估），硬链接会重复计入；ADS 单独统计。</span><span class="en">Tessera reports logical length. Compressed, sparse or deduplicated files may be overstated — their logical length can exceed actual disk usage; hard links are double counted, and ADS are separate.</span></p>
         </details>
         <details>
           <summary><span class="zh">扫描一个很大的磁盘要多久？</span><span class="en">How long does a large disk take?</span></summary>
@@ -371,92 +372,6 @@ tessera                       # no argument: open the home folder</code></pre>
   </div>
 </footer>
 
-<script>
-  (function () {
-    var root = document.documentElement;
-    var LANG_KEY = 'tessera-lang';
-    var THEME_KEY = 'tessera-theme';
-    var langToggle = document.getElementById('langToggle');
-    var themeToggle = document.getElementById('themeToggle');
-
-    var META = {
-      zh: {
-        title: '磁盘空间分析指南：找出大文件与占用目录 — Tessera',
-        description: 'Tessera 使用指南：用树图找出占满磁盘的大文件与目录，读懂面积、颜色与深度，写过滤表达式，导出 HTML/JSON/CSV 报告，并避开常见的容量误判。',
-        ogTitle: '磁盘空间分析指南：找出大文件与占用目录 — Tessera',
-        ogDescription: '从一次扫描到一份可转发的报告：读懂树图面积、写过滤表达式、导出 HTML/JSON/CSV，并知道数字的边界。'
-      },
-      en: {
-        title: 'Disk space analysis guide: find large files and folders — Tessera',
-        description: 'A practical Tessera guide: read treemap area, colours and depth, filter by size or extension, export HTML/JSON/CSV reports, and understand the limits of disk usage numbers.',
-        ogTitle: 'Disk space analysis guide: find large files and folders — Tessera',
-        ogDescription: 'From one scan to a report you can send: read tile area, write filter expressions, export HTML/JSON/CSV, and know where the numbers stop.'
-      }
-    };
-
-    function stored(key) {
-      try { return localStorage.getItem(key); } catch (err) { return null; }
-    }
-
-    function metaEl(selector) { return document.querySelector(selector); }
-
-    function applyMeta(lang) {
-      var pack = META[lang] || META.zh;
-      document.title = pack.title;
-      var desc = metaEl('meta[name="description"]');
-      if (desc) desc.setAttribute('content', pack.description);
-      var ogTitle = metaEl('meta[property="og:title"]');
-      if (ogTitle) ogTitle.setAttribute('content', pack.ogTitle);
-      var ogDesc = metaEl('meta[property="og:description"]');
-      if (ogDesc) ogDesc.setAttribute('content', pack.ogDescription);
-      var twTitle = metaEl('meta[name="twitter:title"]');
-      if (twTitle) twTitle.setAttribute('content', pack.ogTitle);
-      var twDesc = metaEl('meta[name="twitter:description"]');
-      if (twDesc) twDesc.setAttribute('content', pack.ogDescription);
-    }
-
-    function setLang(lang, persist) {
-      lang = lang === 'en' ? 'en' : 'zh';
-      root.lang = lang === 'en' ? 'en' : 'zh-CN';
-      root.dataset.lang = lang;
-      applyMeta(lang);
-      langToggle.textContent = lang === 'en' ? '中文' : 'EN';
-      langToggle.setAttribute('aria-label', lang === 'en' ? 'Switch to Chinese' : 'Switch to English');
-      if (persist) {
-        try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* private mode */ }
-        try {
-          var url = new URL(window.location.href);
-          if (lang === 'en') url.searchParams.set('lang', 'en');
-          else url.searchParams.delete('lang');
-          history.replaceState(null, '', url.pathname + url.search + url.hash);
-        } catch (err) { /* file:// */ }
-      }
-    }
-
-    function setTheme(theme, persist) {
-      root.dataset.theme = theme === 'light' ? 'light' : 'dark';
-      document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'light' ? '#f5f7f1' : '#080b0a');
-      themeToggle.setAttribute('aria-label', theme === 'light' ? '切换到深色' : '切换到浅色');
-      if (persist) {
-        try { localStorage.setItem(THEME_KEY, theme); } catch (err) { /* private mode */ }
-      }
-    }
-
-    var params = new URLSearchParams(window.location.search);
-    var langParam = params.get('lang');
-    var lang = langParam === 'en' || langParam === 'zh' ? langParam : (stored(LANG_KEY) || ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en'));
-    setLang(lang, false);
-
-    var theme = stored(THEME_KEY) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-    setTheme(theme, false);
-
-    langToggle.addEventListener('click', function () {
-      setLang(root.dataset.lang === 'en' ? 'zh' : 'en', true);
-    });
-    themeToggle.addEventListener('click', function () {
-      setTheme(root.dataset.theme === 'light' ? 'dark' : 'light', true);
-    });
-  })();
-</script>
+<script src="/assets/guide.js"></script>
 </body>
 </html>

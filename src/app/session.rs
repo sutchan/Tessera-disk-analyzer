@@ -11,16 +11,23 @@ impl App {
         if self.tree_is_preview {
             return;
         }
-        let path = tessera::cache::default_path();
-        let Some(tree) = &self.tree else {
+        if self.tree.as_ref().is_some_and(|tree| tree.cancelled) {
+            return;
+        }
+        // Clone before borrowing `self` mutably below: the worker needs an
+        // owned tree, and the borrow of `self.tree` cannot span those calls.
+        let Some(tree) = self.tree.clone() else {
             return;
         };
-        if tree.cancelled {
-            return;
+        let path = tessera::cache::default_path();
+        // A previous writer must finish before another one starts: dropping its
+        // JoinHandle would hide write errors and two threads would race on the
+        // same snapshot path.
+        if let Some(handle) = self.pending_snapshot.take() {
+            self.finish_snapshot(handle);
         }
         // Serialize on a worker: a large tree can take long enough to write
         // that doing it inline after a scan would stall the UI thread.
-        let tree = tree.clone();
         self.pending_snapshot = Some(std::thread::spawn(move || {
             tessera::cache::save(&tree, &path)
         }));
@@ -35,6 +42,10 @@ impl App {
             self.pending_snapshot = Some(handle);
             return;
         }
+        self.finish_snapshot(handle);
+    }
+
+    fn finish_snapshot(&mut self, handle: std::thread::JoinHandle<std::io::Result<u64>>) {
         match handle.join() {
             Ok(Ok(_)) => self.snapshot_available = true,
             Ok(Err(err)) => self.set_status(format!("Could not save the scan snapshot: {err}")),

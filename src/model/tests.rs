@@ -82,3 +82,30 @@ fn categories_are_summed() {
     assert_eq!(totals[category_index(Category::Image)], 300);
     assert_eq!(totals[category_index(Category::Other)], 50);
 }
+
+#[test]
+fn finalize_terminates_on_a_malformed_cycle() {
+    // A hand-built tree whose two folders point at each other must not make
+    // the bottom-up aggregation loop forever.
+    let mut tree = Tree {
+        nodes: vec![
+            Node::dir("root", None, 0),
+            Node::dir("a", Some(0), 1),
+            Node::dir("b", Some(0), 1),
+        ],
+        root: 0,
+        root_path: PathBuf::from("/tmp/root"),
+        scanned_at: 0,
+        elapsed_ms: 0,
+        cancelled: false,
+        permission_errors: 0,
+        skipped_links: 0,
+    };
+    tree.nodes[1].children = vec![2];
+    tree.nodes[2].children = vec![1];
+    tree.nodes[0].children = vec![1, 2];
+    tree.finalize();
+    // The walk visited every id at most once and still produced a bounded tree.
+    assert_eq!(tree.nodes.len(), 3);
+    assert!(tree.total_size() < u64::MAX);
+}
