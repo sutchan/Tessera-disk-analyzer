@@ -28,6 +28,9 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Changed
 
+- Two dependency patches land without touching the manifest constraints:
+  `sysinfo` 0.40.4 → 0.40.5 (fixes the build on older macOS versions) and
+  `serde_json` 1.0.154 → 1.0.157. `Cargo.lock` is the only changed file.
 - The GUI framework moves from eframe/egui 0.37 to 0.38. Only the screenshot
   helper needed adapting: `ColorImage` exposes `resolution()` instead of a
   `size` field and keeps its pixels private behind `as_raw()`. `Id::unique`

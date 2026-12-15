@@ -1,6 +1,17 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-14 23:33（Asia/Shanghai）
+> 最后更新：2026-12-15 00:23（Asia/Shanghai）
+
+## 2026-12-15
+
+### sysinfo / serde_json 补丁升级
+
+> 来源：Dependabot PR #6「bump the rust-dependencies group across 1 directory with 2 updates」（原始描述与优先级一并迁入下方，保持完整信息）。
+> 完成时间：2026-12-15 00:23（Asia/Shanghai）；优先级：P3（依赖维护，非功能缺陷）。
+
+- [x] **sysinfo / serde_json 补丁升级**：Dependabot PR #6 把 `sysinfo` 从 0.40.4 提到 0.40.5（修 macOS 旧版本系统的构建）、`serde_json` 从 1.0.154 提到 1.0.157。但该 PR 分支基于 eframe 0.38 适配之前的老 main，CI 在三个平台的 Lints 步骤因 `eframe::egui::ColorImage::size` 弃用而红（run `49320824104`），与 PR #5 同源。完成：在 main 上直接执行 `cargo update -p sysinfo --precise 0.40.5` 与 `cargo update -p serde_json --precise 1.0.157`，`Cargo.toml` 的版本约束（`sysinfo = "0.40"`、`serde_json = "1"`）本就覆盖新版本，故仅 `Cargo.lock` 变更；改动内容与 PR #6 的 diff 逐字节一致。
+- [x] **验证**：CI run `49324616714` 六项作业全 success（`msrv (Rust 1.95)`、`check (ubuntu-latest)`、`check (windows-latest)`、`check (macos-latest)`、`version consistency`、`site seo/geo`），证明新依赖在 MSRV 1.95 与三平台均可编译。本机无法复现编译验证：Windows SDK 仅安装 arm64 组件（`E:\Windows Kits\10\Lib\10.0.26100.0\um` 下只有 `arm64`，缺 x64 的 `ucrt`/`um` 库），MSVC 目标链接器不可用，Git Bash 的 `link` 又抢占 `link.exe`，GNU 工具链 `stable-x86_64-pc-windows-gnu` 缺少 manifest；故依赖升级以 CI 为唯一权威门禁，本地不重复编译。
+- [x] **文档与版本边界**：`CHANGELOG.md` 的 Changed 段记录两项补丁升级；按 `docs/versioning.md`，依赖补丁升级不切版本，版本保持 `0.4.4`，未打 tag、未发 Release。Dependabot PR #6 的等价改动已在 main 落地，按其内容不再合并，避免把缺 eframe 适配的旧分支合回主线。
 
 ## 2026-12-14
 
