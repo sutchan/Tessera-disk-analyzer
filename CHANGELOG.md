@@ -35,7 +35,9 @@ All notable changes to Tessera are recorded here. The format follows
 - Task board cleanup: the two blocked items' status fields now hold a concise
   current state with links to the full evidence in `docs/tasks-done.md`, instead
   of duplicating the investigation log. Bare paths were converted to Markdown
-  links. Version stays `0.4.4`.
+  links. A follow-up check ruled out the last browser path (system Chrome
+  profile has an expired GitHub session), so all three external gates remain
+  blocked. Version stays `0.4.4`.
 - Task board re-evaluation: the remaining GitHub SEO/GEO wrap-up drops from P2
   to P3, since product/build/release surfaces are complete and what remains is
   a one-time admin Web UI step (Wiki first page, social preview upload) plus a

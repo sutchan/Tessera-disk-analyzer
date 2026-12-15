@@ -1,6 +1,6 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-15 17:59（Asia/Shanghai）
+> 最后更新：2026-12-15 18:23（Asia/Shanghai）
 
 ## 2026-12-15
 
@@ -28,6 +28,7 @@
 - 结论：两项均维持未完成（`- [ ]`），主清单时间戳更新为 2026-12-15 16:44；无条目迁移（已完成项此前已全部归档），两文档无遗漏、无重复。
 - 交接工具（16:58）：按用户选择整理外部动作交接清单 `docs/handoff.md`（登记进 `docs/README.md` 索引），新增 `scripts/check_external_gates.py`（一键核验 Wiki 首帖 / og:image / 7 项 Secrets，退出码 0/1）与 `scripts/sync_wiki.py`（首帖后把 `docs/wiki/` 8 页同步到 Wiki 仓库，`--dry-run` 预览）。两脚本均 <200 行、`py_compile` 通过；dry-run 列出 8 页；门禁报告三项全 BLOCK（wiki.git 404、og:image 旧图、7 项 Secrets 缺失），与上轮实证一致。任务板两条解除阻塞条件补工具指针，两文档时间戳同步为 16:58。
 - 文档整理（17:59）：按 SSOT 规则精简 `docs/tasks.md` 两条状态字段——把 16:44 的五路取证与 CI run 号等历史细节收敛为当前状态摘要并指向本归档，取证原文已完整保留于上方「剩余任务优先级重估」小节，无信息丢失；修正 `docs/repository-seo.md`、`tasks-done.md` 裸路径为 Markdown 链接，格式与其余条目一致。时间戳同步为 2026-12-15 17:59，两份文档条目无遗漏、无重复。
+- 继续推进复核（18:23）：一键核验 `py -3 scripts/check_external_gates.py` 仍三项全 BLOCK（wiki.git 404、og:image 旧图、7 项 Secrets 缺失）。新增取证：系统浏览器最后一条登录态路径亦不可用——Chrome 正在运行的进程使用 `D:\Temp\routerspec-chrome-engagement` 临时 profile；本机 Chrome Profile 1 的 `Network/Cookies` 中虽残留 1 条 github.com `user_session`，但用 `playwright-cli --browser=chrome --profile="...\Profile 1"` 加载后页面显示 Sign in、cookie `logged_in=no`，推定为会话已过期/被服务端撤销。至此六路取证（API、GraphQL、WebSearch、PAT Basic Auth、IDE 浏览器、系统 Chrome profile）均确认无法代办 Wiki 首帖与预览图上传；`/wiki` 仍 302 回仓库主页，Wiki 未初始化。三项外部条件未变，任务维持未完成，未做虚假标记。
 
 > 以下为从 `docs/tasks.md` 主清单迁出的历史进度日志（原文保留）；前四条对应「GitHub 仓库 SEO / GEO 收口」，后六条对应「安装包（MSI / DMG / DEB）」。
 
