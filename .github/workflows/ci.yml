@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Check version surfaces
         run: python3 scripts/version.py check
@@ -39,6 +41,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install Linux windowing dependencies
         if: runner.os == 'Linux'
@@ -93,6 +97,22 @@ jobs:
             --version $version `
             --out "dist/tessera-$version-windows-x64.msi"
 
+      - name: Verify MSI installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION).Trim()
+          $msi = "dist/tessera-$version-windows-x64.msi"
+          if (-not (Test-Path $msi)) { throw "MSI 产物缺失: $msi" }
+          $target = Join-Path $env:RUNNER_TEMP 'msi-verify'
+          New-Item -ItemType Directory -Force -Path $target | Out-Null
+          $proc = Start-Process msiexec.exe -ArgumentList @('/a', "`"$msi`"", '/qb', "TARGETDIR=`"$target`"") -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "msiexec 行政解包失败，退出码 $($proc.ExitCode)" }
+          foreach ($name in @('tessera.exe', 'tessera-cli.exe', 'LICENSE')) {
+            if (-not (Test-Path (Join-Path $target $name))) { throw "MSI 解包缺少 $name" }
+          }
+          Write-Host "MSI 行政解包验证通过：$msi"
+
       - name: Build DEB installer
         if: runner.os == 'Linux'
         shell: bash
@@ -117,6 +137,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Audit page metadata and crawl surfaces
         run: python3 scripts/site_seo_audit.py --json site-seo-report.json --strict
@@ -137,6 +159,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install Linux windowing dependencies
         run: |

@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Verify tag and version surfaces
         shell: bash
@@ -38,6 +40,7 @@ jobs:
     name: dist (${{ matrix.name }})
     needs: guard
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     permissions:
       contents: read
     strategy:
@@ -55,6 +58,8 @@ jobs:
             name: windows-x64
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install Linux windowing dependencies
         if: runner.os == 'Linux'
@@ -112,6 +117,7 @@ jobs:
     name: installer (${{ matrix.name }})
     needs: guard
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     permissions:
       contents: read
     strategy:
@@ -132,6 +138,8 @@ jobs:
             format: dmg
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install Linux windowing dependencies
         if: runner.os == 'Linux'
@@ -213,10 +221,11 @@ jobs:
         env:
           CSC_LINK: ${{ secrets.APPLE_CERT_P12_BASE64 }}
           CSC_KEY_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
-          APPLE_NOTARY_PROFILE: ${{ secrets.APPLE_NOTARY_PROFILE }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        # APPLE_NOTARY_PROFILE 不传：脚本在三项 Apple 凭据齐全时自动使用
+        # 前一步注册的 tessera-notary 配置；传入不存在的 secret 反而会破坏公证。
         run: |
           version="$(cat VERSION)"
           bash scripts/build_dmg.sh \
@@ -256,10 +265,13 @@ jobs:
     # 安装包失败时不阻断已就绪的免安装包发布；dist 失败则整体不发布。
     if: always() && needs.dist.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/download-artifact@v8
         with:
@@ -280,7 +292,7 @@ jobs:
 
       - name: Publish release
         if: github.event_name == 'push'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: artifacts/*
           body_path: release-notes.md
