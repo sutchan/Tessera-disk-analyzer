@@ -32,6 +32,14 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Changed
 
+- GitHub Actions workflow hardening: upgraded `softprops/action-gh-release` to
+  v3; added `timeout-minutes` to the release `dist`, `installer` and `publish`
+  jobs; set `persist-credentials: false` on every checkout. Removed the stray
+  `APPLE_NOTARY_PROFILE` secret from the DMG step (the build script already
+  falls back to the registered `tessera-notary` profile, and a wrong value would
+  break notarization). The CI `check` job now also verifies the MSI by
+  administrative extraction on Windows, mirroring the DEB check on Linux.
+  `actionlint` reports no findings. Version stays `0.4.4`.
 - Task board cleanup: the two blocked items' status fields now hold a concise
   current state with links to the full evidence in `docs/tasks-done.md`, instead
   of duplicating the investigation log. Bare paths were converted to Markdown
