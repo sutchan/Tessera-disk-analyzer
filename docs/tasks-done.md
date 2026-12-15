@@ -1,6 +1,6 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-15 16:44（Asia/Shanghai）
+> 最后更新：2026-12-15 16:58（Asia/Shanghai）
 
 ## 2026-12-15
 
@@ -26,6 +26,7 @@
 - 复核（2026-12-15 16:44）：**GitHub 仓库 SEO / GEO 收口由 P2 下调为 P3**。理由——产品功能、构建与对外发布物已完整，剩余均为管理员 Web UI 一次性操作或长期外部信号，不阻塞使用。五路取证：① 仓库 REST 显示 `has_wiki: true`，但 `git ls-remote .../REPO.wiki.git` 仍返回 `Repository not found`；② 访问 `/wiki` 与 `/wiki/_new`（含 PAT Basic Auth）均 302 回仓库主页，页面无 `authenticity_token`、无表单；③ IDE 内置浏览器为未登录态（Sign in 链接、You must be signed in 提示）；④ GraphQL mutation introspection 400 且无任何 Wiki / social preview 写入字段；⑤ WebSearch 确认截至 2026-12 GitHub 官方无 Wiki 页面创建或 social preview 上传的 REST / GraphQL API。审计实测 25/27 通过，失败项 `wiki.pages` 0/≥5 与 `search.generic` 0/≥1；后者属外部信号（反向链接、star、引用），按季度复测，不作一次性收口门禁。
 - 复核（2026-12-15 16:44）：**安装包签名 / 公证维持 P2**。仓库 Actions Secrets 实测 `total_count: 0`，`WINDOWS_CERTIFICATE_*` 与 `APPLE_*` 均未提供；公开 API / PAT Basic Auth / 浏览器会话均无法代签或绕过，三平台未签名产物已随 Release 发布。凭据为付费代码签名证书与 Apple 开发者账号，只能由管理员注入 Secrets 后重跑 release workflow，本轮无法推进完成。
 - 结论：两项均维持未完成（`- [ ]`），主清单时间戳更新为 2026-12-15 16:44；无条目迁移（已完成项此前已全部归档），两文档无遗漏、无重复。
+- 交接工具（16:58）：按用户选择整理外部动作交接清单 `docs/handoff.md`（登记进 `docs/README.md` 索引），新增 `scripts/check_external_gates.py`（一键核验 Wiki 首帖 / og:image / 7 项 Secrets，退出码 0/1）与 `scripts/sync_wiki.py`（首帖后把 `docs/wiki/` 8 页同步到 Wiki 仓库，`--dry-run` 预览）。两脚本均 <200 行、`py_compile` 通过；dry-run 列出 8 页；门禁报告三项全 BLOCK（wiki.git 404、og:image 旧图、7 项 Secrets 缺失），与上轮实证一致。任务板两条解除阻塞条件补工具指针，两文档时间戳同步为 16:58。
 
 > 以下为从 `docs/tasks.md` 主清单迁出的历史进度日志（原文保留）；前四条对应「GitHub 仓库 SEO / GEO 收口」，后六条对应「安装包（MSI / DMG / DEB）」。
 

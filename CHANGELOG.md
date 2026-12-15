@@ -8,7 +8,11 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Added
 
-- Cross-platform installers: a WiX v3 definition (`packaging/wix/main.wxs`) with
+- External-action handoff kit for the two remaining blocked tasks: `docs/handoff.md`
+  gives step-by-step Web UI instructions for the Wiki first page, social preview
+  upload and installer signing/notarization secrets. `scripts/check_external_gates.py`
+  verifies all three gates in one read-only command, and `scripts/sync_wiki.py`
+  pushes the versioned `docs/wiki/` pages once the first page exists. a WiX v3 definition (`packaging/wix/main.wxs`) with
   `scripts/build_msi.py` (Windows x64 MSI, stable component GUIDs and upgrade
   code, Start Menu shortcut, optional `signtool` signing), `scripts/build_deb.py`
   (Linux x64 DEB, pure-Python `ar` writer so local and CI output match) and
