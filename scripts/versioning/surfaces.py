@@ -60,7 +60,7 @@ SURFACES = (
         r"\g<1>{version}\g<3>",
     ),
     Surface(
-        "site/index.html",
+        "site/assets/index.js",
         "showcase English lead",
         r"(Current version <strong>)([0-9]+\.[0-9]+\.[0-9]+)(</strong>)",
         r"\g<1>{version}\g<3>",
