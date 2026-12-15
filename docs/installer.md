@@ -117,6 +117,6 @@ bash scripts/build_dmg.sh \
 - 未配置签名凭据时，MSI 会触发 Windows SmartScreen 提示，DMG 会被 Gatekeeper
   提示「无法验证开发者」，DEB 无来源校验。这属于预期状态，不是构建缺陷。
 - DMG 只在 macOS 上构建；Windows 与 Linux 无法本地复现该产物。
-- DEB 的 `Maintainer` 使用占位邮箱，发布前应替换为真实维护者地址。
+- DEB 的 `Maintainer` 已使用真实维护者地址 `Sut <xepinchan@qq.com>`。
 - 升级覆盖依赖 `packaging/wix/main.wxs` 中的固定 `UpgradeCode` 与组件 GUID，
   修改这两者会导致旧版本无法被识别为可升级。

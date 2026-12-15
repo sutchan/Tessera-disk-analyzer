@@ -401,7 +401,7 @@ docs/audits/repository-seo-2026-12-07.json
 | --- | --- | --- | --- |
 | GitHub Wiki 首帖 | 未完成 | GitHub 要求先在 Web UI 创建首个 `Home` 页面，之后 `repo.wiki.git` 才存在。2026-12-14 实测：GraphQL 的 270 个 mutation 中无任何 Wiki 相关接口；`PATCH has_wiki` 关开一次后 `repo.wiki.git` 仍返回 404；带凭据直推返回 `remote: Repository not found` | 由仓库管理员在 Wiki 标签页创建首帖，再推送 `docs/wiki/`（`docs/wiki/README.md` 有完整步骤） |
 | v0.4.3 Release 正文 | 已完成 | 已用 `docs/release-notes/v0.4.3.md` 替换旧 body（2,537 字符、3 个小标题） | 下次发版沿用模板 |
-| GitHub 社交预览 | 未完成 | 无稳定 API；必须在 Settings → Social preview 上传。2026-12-14 实测：当前 `og:image` 指向 `repository-images.githubusercontent.com` 上已上传的旧版自定义图（v0.4.1 设计，含旧 slug `sutchan/Tessera`）；仓库内 `docs/social-preview.png` 为新版设计但仍标注 0.4.3 | 上传 `docs/social-preview.png`（先确认图内版本标注与当前 `VERSION` 一致）并复核 `og:image` 已切换 |
+| GitHub 社交预览 | 未完成 | 无稳定 API；必须在 Settings → Social preview 上传。2026-12-14 实测：当前 `og:image` 指向 `repository-images.githubusercontent.com` 上已上传的旧版自定义图（v0.4.1 设计，含旧 slug `sutchan/Tessera`）；仓库内 `docs/social-preview.png` 已于 2026-12-15 更新为 0.4.4 标注，与 `VERSION` 一致 | 上传 `docs/social-preview.png` 并复核 `og:image` 已切换 |
 | 站点部署 | 已完成 | `e59e867` 推送后线上 title/canonical/hreflang/JSON-LD/OG 已更新，社交图与 sitemap 均 200 | 后续按发布流程复测 |
 | 通用词排名 | 未达成 | 新仓库缺少外部引用、Star、时间和内容生态 | 持续发布技术文章、在相关社区提供真实帮助、争取自然外链 |
 | `CITATION.cff` 解析 | 已验证 | 2026-12-14 本地用 PyYAML 解析通过，`cff-version`、`message`、`title`、`authors`、`repository-code` 等键齐全 | 后续改动 `CITATION.cff` 后复验 |

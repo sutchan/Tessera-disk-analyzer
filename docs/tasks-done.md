@@ -1,6 +1,6 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-15 00:23（Asia/Shanghai）
+> 最后更新：2026-12-15 11:20（Asia/Shanghai）
 
 ## 2026-12-15
 
@@ -12,6 +12,25 @@
 - [x] **sysinfo / serde_json 补丁升级**：Dependabot PR #6 把 `sysinfo` 从 0.40.4 提到 0.40.5（修 macOS 旧版本系统的构建）、`serde_json` 从 1.0.154 提到 1.0.157。但该 PR 分支基于 eframe 0.38 适配之前的老 main，CI 在三个平台的 Lints 步骤因 `eframe::egui::ColorImage::size` 弃用而红（run `49320824104`），与 PR #5 同源。完成：在 main 上直接执行 `cargo update -p sysinfo --precise 0.40.5` 与 `cargo update -p serde_json --precise 1.0.157`，`Cargo.toml` 的版本约束（`sysinfo = "0.40"`、`serde_json = "1"`）本就覆盖新版本，故仅 `Cargo.lock` 变更；改动内容与 PR #6 的 diff 逐字节一致。
 - [x] **验证**：CI run `49324616714` 六项作业全 success（`msrv (Rust 1.95)`、`check (ubuntu-latest)`、`check (windows-latest)`、`check (macos-latest)`、`version consistency`、`site seo/geo`），证明新依赖在 MSRV 1.95 与三平台均可编译。本机无法复现编译验证：Windows SDK 仅安装 arm64 组件（`E:\Windows Kits\10\Lib\10.0.26100.0\um` 下只有 `arm64`，缺 x64 的 `ucrt`/`um` 库），MSVC 目标链接器不可用，Git Bash 的 `link` 又抢占 `link.exe`，GNU 工具链 `stable-x86_64-pc-windows-gnu` 缺少 manifest；故依赖升级以 CI 为唯一权威门禁，本地不重复编译。
 - [x] **文档与版本边界**：`CHANGELOG.md` 的 Changed 段记录两项补丁升级；按 `docs/versioning.md`，依赖补丁升级不切版本，版本保持 `0.4.4`，未打 tag、未发 Release。Dependabot PR #6 的等价改动已在 main 落地，按其内容不再合并，避免把缺 eframe 适配的旧分支合回主线。
+
+### 社交预览版本对齐与 DEB 维护者地址（11:20）
+
+- [x] **社交预览图版本对齐**：`docs/social-preview.png` 与 `site/assets/social-preview.png` 的两处版本标注由 0.4.3 更新为 0.4.4（应用窗口内 `Tessera v0.4.4`、整图右下角 `TESSERA 0.4.4 / WINDOWS X64`），与 `VERSION` 一致；两文件均为 1280×640、231,435 B，低于 1 MB 上限。`docs/repository-seo.md` 的未完成项同步标注新图已就绪，剩余仅为 Settings 手动上传。
+- [x] **DEB 维护者地址**：`scripts/deb_format.py` 的 control 元数据由 `Tessera Project <noreply@tessera.appti.cn>` 改为真实维护者 `Sut <xepinchan@qq.com>`；`docs/installer.md` 的已知限制删除“占位邮箱”说明。按 `docs/versioning.md`，打包元数据修正不切版本，版本保持 `0.4.4`。
+- [x] **任务板日志归档**：将 `docs/tasks.md` 中 2026-12-14 的 21:45 / 22:03 / 22:32 历史进度日志原文迁入下方归档，主清单只保留 2026-12-15 11:20 的当前状态与解除条件，消除两处状态漂移。
+
+> 以下为从 `docs/tasks.md` 主清单迁出的历史进度日志（原文保留）；前四条对应「GitHub 仓库 SEO / GEO 收口」，后六条对应「安装包（MSI / DMG / DEB）」。
+
+- 复核（2026-12-14 21:45）：维持 P2 阻塞。`docs/wiki/` 9 个源文件已在远端 `main`（raw 均 200），无须重复推送；远端社交预览仍为旧图。新增实证：Wiki 仓库大小写两种 URL 均 404，GraphQL 270 个 mutation 无 wiki/social 字段，Web Basic Auth 无法取得会话与 CSRF，以 `docs/wiki/` 首次 push 初始化仍失败；两项只能由管理员登录 GitHub Web UI 处理。
+- 复核（2026-12-14 22:03）：维持 P2。审计实测 25/27 通过，失败项为 `wiki.pages`（0 / 需 ≥5）与 `search.generic`（0 / 需 ≥1）；`CITATION.cff` 已用 PyYAML 解析通过。补充实证：`PATCH has_wiki` 关开后 `repo.wiki.git` 仍 404（开关不会重建仓库）；带凭据直推返回 `remote: Repository not found`。当前 `og:image` 指向 `repository-images.githubusercontent.com` 上**已上传的旧版自定义图**（v0.4.1 设计、含旧 slug `sutchan/Tessera`），而仓库内 `docs/social-preview.png` 是新版设计但仍标注 0.4.3——上传前需确认图内版本标注与 `VERSION` 一致。
+- 剩余项：① GitHub Wiki 首帖——实测 Wiki 未初始化（`repo.wiki.git` 返回 404），GitHub 要求先在 Web UI 创建 `Home` 首帖后该仓库才存在，API 与直接 push 均无法创建；首帖创建后再用现有 `docs/wiki/` 源同步。② GitHub 社交预览图仍为旧图，需在仓库 Settings 手动上传，REST API 无对应端点。
+- 解除阻塞条件：管理员在 Web UI 创建 Wiki 首帖并同步现有 `docs/wiki/`（脚本见 `docs/repository-seo.md` §落地步骤），再在 Settings 上传新预览图；完成后迁移至 [tasks-done.md](tasks-done.md)。
+- 复核（2026-12-14 21:45）：维持 P2 暂缓；本环境仍无 `signtool` / `osslsigncode`、`hdiutil` / `create-dmg`、`dpkg-deb`、WiX、Docker，也无代码签名证书与 Apple 公证凭据，无法构建、签名、公证与验收，不作完成标记。
+- 进展（2026-12-14 22:03）：本机缺 WiX 与 macOS 工具链，但 **CI 即三平台打包链**，故改为落地打包流水线：新增 `packaging/wix/main.wxs`（WiX v3 定义，固定 UpgradeCode 与组件 GUID、开始菜单快捷方式）、`scripts/build_msi.py`（可选 `signtool` 签名）、`scripts/build_deb.py`（纯 Python ar 打包，本地与 CI 产出一致）、`scripts/build_dmg.sh`（app bundle + `iconutil` + `hdiutil`，可选 `codesign` 与 `notarytool` 公证）。`release.yml` 新增 `installer` 矩阵作业并把 MSI/DEB/DMG 随 Release 一起发布，安装包失败不阻断免安装包发布；`ci.yml` 在既有 release 构建后顺带重建 MSI 与 DEB 做回归校验。规范见 `docs/installer.md`。
+- 本地验证（2026-12-14 22:03）：MSI 以 WiX v3.14 构建成功（3,362,816 B，零告警），`msiexec /a` 行政解包退出码 0，`tessera.exe` / `tessera-cli.exe` / `LICENSE` 三件套齐全，两个二进制哈希与构建产物逐字节一致；DEB ar 结构为 `debian-binary` / `control.tar.gz` / `data.tar.gz`，control 字段完整，文件树权限正确（`/usr/bin/*` 0755、资源 0644）；`cargo fmt` / `clippy -D warnings` / 103 项测试全通过。
+- CI 验证（2026-12-14 22:32）：CI run `49308026370` 与 Release 手动触发 run `49308058680` 均 **success**；`installer` 矩阵三个平台全绿——Windows 的 `Build MSI` + `Checksums`、Linux 的 `Build DEB` + `Verify DEB`（`dpkg-deb --info` / `--contents`）、macOS 的 `Build DMG` 均成功。产物实测：macOS DMG 3,461,798 B，`koly` 签名有效、SHA256 与 `.sha256` 文件逐字节一致；Linux DEB 的 ar 三成员与 `md5sums` 覆盖全部 10 个数据文件且摘要逐条校验一致。
+- 剩余项：① Windows 代码签名（`signtool` + RFC 3161 时间戳）；② macOS `codesign` 与 `notarytool` 公证装订；③ DEB 维护者邮箱占位需替换为真实地址。三项均依赖外部凭据，脚本与 CI 已就位，凭据到位即启用。
+- 解除阻塞条件：仓库 Secrets 提供 `WINDOWS_CERTIFICATE_B64` / `WINDOWS_CERTIFICATE_PASSWORD`，以及 `APPLE_CERT_P12_BASE64` / `APPLE_CERT_PASSWORD` / `APPLE_ID` / `APPLE_TEAM_ID` / `APPLE_APP_SPECIFIC_PASSWORD`。
 
 ## 2026-12-14
 

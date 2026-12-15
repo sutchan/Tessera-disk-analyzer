@@ -42,6 +42,9 @@ All notable changes to Tessera are recorded here. The format follows
   It can also be triggered manually to validate packaging without cutting a
   tag. The CI matrix now rebuilds the MSI and DEB from the release artifacts on
   every push, so packaging regressions surface in pull requests.
+- Social preview assets now carry the current 0.4.4 version label in both
+  `docs/social-preview.png` and `site/assets/social-preview.png`, and the DEB
+  `Maintainer` field uses the real maintainer address instead of a placeholder.
 - The headless CLI handles Ctrl-C / SIGTERM gracefully: it flips an interrupt
   flag, calls `Scanner::cancel()` and finishes through the existing cancelled
   export path, so partial text/JSON/CSV/HTML reports and snapshots are written

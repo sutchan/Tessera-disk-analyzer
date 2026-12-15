@@ -140,7 +140,7 @@ def build_control(version: str, arch: str) -> bytes:
         "Section: utils\n"
         "Priority: optional\n"
         f"Architecture: {arch}\n"
-        "Maintainer: Tessera Project <noreply@tessera.appti.cn>\n"
+        "Maintainer: Sut <xepinchan@qq.com>\n"
         "Homepage: https://tessera.appti.cn\n"
         f"Description: {description}\n"
     )
