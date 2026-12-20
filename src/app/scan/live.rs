@@ -92,7 +92,7 @@ impl App {
         }
         self.generation += 1;
         self.top_files = tree.largest_files(18);
-        self.tree = Some(tree);
+        self.tree = Some(std::sync::Arc::new(tree));
         self.tree_is_preview = true;
         self.recompute_tags();
     }

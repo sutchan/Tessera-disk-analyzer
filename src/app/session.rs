@@ -14,8 +14,9 @@ impl App {
         if self.tree.as_ref().is_some_and(|tree| tree.cancelled) {
             return;
         }
-        // Clone before borrowing `self` mutably below: the worker needs an
-        // owned tree, and the borrow of `self.tree` cannot span those calls.
+        // Cloning the `Arc` hands the worker a shared handle in O(1); deep
+        // copying the tree here would stall the UI thread for every node and
+        // double peak memory right after a large scan.
         let Some(tree) = self.tree.clone() else {
             return;
         };
@@ -48,8 +49,25 @@ impl App {
     fn finish_snapshot(&mut self, handle: std::thread::JoinHandle<std::io::Result<u64>>) {
         match handle.join() {
             Ok(Ok(_)) => self.snapshot_available = true,
-            Ok(Err(err)) => self.set_status(format!("Could not save the scan snapshot: {err}")),
-            Err(_) => self.set_status("The snapshot writer stopped unexpectedly."),
+            Ok(Err(err)) => {
+                // Localized like every other status message: the GUI ships a
+                // full Chinese mode, so an English-only failure string leaks the
+                // untranslated path.
+                let message = match self.lang {
+                    tessera::i18n::Lang::En => {
+                        format!("Could not save the scan snapshot: {err}")
+                    }
+                    tessera::i18n::Lang::ZhCn => format!("无法保存扫描快照：{err}"),
+                };
+                self.set_status(message);
+            }
+            Err(_) => {
+                let message = self.lang.t(
+                    "The snapshot writer stopped unexpectedly.",
+                    "快照写入线程意外中止。",
+                );
+                self.set_status(message);
+            }
         }
     }
 
@@ -109,7 +127,7 @@ impl App {
             Ok(tree) => {
                 let root = tree.root_path.clone();
                 self.remember_current();
-                self.install_tree(tree);
+                self.install_tree(std::sync::Arc::new(tree));
                 self.path_input = root.display().to_string();
                 let message = match self.lang {
                     tessera::i18n::Lang::En => format!(

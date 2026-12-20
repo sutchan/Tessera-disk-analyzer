@@ -29,7 +29,10 @@ pub struct App {
     pub(crate) applied_theme: Option<ThemeMode>,
 
     pub path_input: String,
-    pub tree: Option<Tree>,
+    /// The installed tree. Shared through an `Arc` so the background snapshot
+    /// writer can hold it without deep-copying a multi-hundred-thousand-node
+    /// tree on the UI thread.
+    pub tree: Option<std::sync::Arc<Tree>>,
     /// The tree currently shown is a shallow preview from a running scanner.
     pub tree_is_preview: bool,
     pub last_preview: Instant,
@@ -54,8 +57,9 @@ pub struct App {
     /// Derived per-frame data, invalidated by `generation` when a tree is swapped in.
     pub(crate) frame_cache: FrameCache,
 
-    /// Finished scans kept in memory so switching back is instant.
-    pub cache: Vec<(PathBuf, Tree)>,
+    /// Finished scans kept in memory so switching back is instant. Shared with
+    /// `tree` through `Arc`, so caching a scan never copies it.
+    pub cache: Vec<(PathBuf, std::sync::Arc<Tree>)>,
     /// Whether the on-disk snapshot from a previous session exists.
     pub snapshot_available: bool,
     /// Background snapshot writer; polled each frame so disk I/O never blocks UI.

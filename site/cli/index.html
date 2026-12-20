@@ -226,9 +226,10 @@ tessera-cli scan /var/log --json report.json --html report.html</code></pre>
           <tr><td><code>0</code></td><td><span class="zh">扫描与导出成功</span><span class="en">Scan and exports succeeded</span></td></tr>
           <tr><td><code>1</code></td><td><span class="zh">路径不存在、扫描失败或写文件失败</span><span class="en">Missing path, scan failure or write failure</span></td></tr>
           <tr><td><code>2</code></td><td><span class="zh">参数错误：未知选项、缺值、非数字</span><span class="en">Argument error: unknown option, missing value, not a number</span></td></tr>
+          <tr><td><code>130</code></td><td><span class="zh">被 Ctrl-C 中断：报告已写出但数据不完整</span><span class="en">Interrupted by Ctrl-C: reports were written but figures are partial</span></td></tr>
         </tbody>
       </table>
-      <p><span class="zh">把输出接给 <code>head</code> 等提前关闭管道的命令不会 panic：BrokenPipe 被容忍，进程按正常路径退出。CLI 已注册 Ctrl-C / SIGTERM 优雅取消：中断时调用 <code>Scanner::cancel()</code>，按“不完整结果”口径继续输出报告，并把已扫到的部分快照落盘。</span><span class="en">Piping into <code>head</code> or another early-closing consumer does not panic: BrokenPipe is tolerated and the process exits cleanly. The CLI handles Ctrl-C / SIGTERM gracefully: it calls <code>Scanner::cancel()</code>, continues output with an incomplete-result report, and writes the partial snapshot to disk.</span></p>
+      <p><span class="zh">把输出接给 <code>head</code> 等提前关闭管道的命令不会 panic：BrokenPipe 被容忍，进程按正常路径退出。CLI 已注册 Ctrl-C / SIGTERM 优雅取消：中断时调用 <code>Scanner::cancel()</code>，按“不完整结果”口径继续输出报告，把已扫到的部分快照落盘，并以退出码 <code>130</code> 结束。</span><span class="en">Piping into <code>head</code> or another early-closing consumer does not panic: BrokenPipe is tolerated and the process exits cleanly. The CLI handles Ctrl-C / SIGTERM gracefully: it calls <code>Scanner::cancel()</code>, continues output with an incomplete-result report, writes the partial snapshot to disk, and exits with code <code>130</code>.</span></p>
     </section>
 
     <section id="recipes">
@@ -256,7 +257,7 @@ tessera-cli scan /srv \
         </details>
         <details>
           <summary><span class="zh">退出码分别代表什么？</span><span class="en">What do the exit codes mean?</span></summary>
-          <p><span class="zh">0 成功；1 路径、扫描或写文件错误；2 参数错误，例如未知选项或缺值。</span><span class="en">0 success; 1 path, scan or write failure; 2 argument error such as an unknown option or missing value.</span></p>
+          <p><span class="zh">0 成功；1 路径、扫描或写文件错误；2 参数错误，例如未知选项或缺值；130 被 Ctrl-C 中断，报告照常写出但不完整。</span><span class="en">0 success; 1 path, scan or write failure; 2 argument error such as an unknown option or missing value; 130 interrupted by Ctrl-C, reports are still written but incomplete.</span></p>
         </details>
         <details>
           <summary><span class="zh">输出接到 head 会崩溃吗？</span><span class="en">Does piping to head crash it?</span></summary>

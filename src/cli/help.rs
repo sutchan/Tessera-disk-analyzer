@@ -29,4 +29,10 @@ EXAMPLES:
     tessera ~/Downloads
     tessera-cli scan /var/log --json report.json --top 30
     tessera-cli scan C:\\ --csv files.csv --min-size 10mb
+
+EXIT CODES:
+    0                    Scan and every requested export succeeded
+    1                    Missing path, scan failure or write failure
+    2                    Argument error (unknown option, missing value)
+    130                  Interrupted (Ctrl-C); reports are partial
 ";

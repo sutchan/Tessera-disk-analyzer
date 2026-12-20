@@ -27,6 +27,24 @@ fn sample() -> Tree {
     tree
 }
 
+/// No `<snapshot>.<pid>-<seq>.tmp` sibling survives a successful save.
+fn no_temp_leftovers(path: &std::path::Path) -> bool {
+    let Some(parent) = path.parent() else {
+        return true;
+    };
+    let Some(name) = path.file_name() else {
+        return true;
+    };
+    let prefix = format!("{}.", name.to_string_lossy());
+    let Ok(entries) = std::fs::read_dir(parent) else {
+        return true;
+    };
+    !entries.filter_map(|entry| entry.ok()).any(|entry| {
+        let file = entry.file_name().to_string_lossy().to_string();
+        file.starts_with(&prefix) && file.ends_with(".tmp")
+    })
+}
+
 #[test]
 fn snapshot_roundtrip_preserves_the_tree() {
     let dir = std::env::temp_dir();
@@ -48,7 +66,7 @@ fn snapshot_roundtrip_preserves_the_tree() {
     assert_eq!(loaded.permission_errors, 1);
     assert_eq!(loaded.node(loaded.root).children, vec![1]);
     assert_eq!(loaded.node(1).children, vec![2]);
-    assert!(!path.with_extension("shc.tmp").exists());
+    assert!(no_temp_leftovers(&path));
     std::fs::remove_file(&path).ok();
 }
 

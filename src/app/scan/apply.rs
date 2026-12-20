@@ -53,7 +53,7 @@ impl App {
         if !same_root_current {
             self.remember_current();
         }
-        self.install_tree(tree);
+        self.install_tree(std::sync::Arc::new(tree));
         let scanned = self.tree.as_ref().expect("just installed");
         let elapsed = scanned.elapsed_ms;
         let size = scanned.total_size();
@@ -102,7 +102,7 @@ impl App {
         self.cache.truncate(4);
     }
 
-    pub(crate) fn install_tree(&mut self, tree: Tree) {
+    pub(crate) fn install_tree(&mut self, tree: std::sync::Arc<Tree>) {
         // A complete tree is a content change, so both versions advance.
         self.generation = self.generation.saturating_add(1);
         self.tree_version = self.tree_version.saturating_add(1);

@@ -129,6 +129,7 @@ Windows 构建用纯 Rust `build.rs` 解析 `assets/brand/tessera.ico`，生成 
 - `install_preview`：根路径不变时按路径重映射当前视图焦点、历史与选中；根变化时按新根重建视图。
 - `install_tree`：按旧树路径调用 `find_path` 重映射每个视图焦点、历史与选中，保留过滤文本、`Filter` 对象和深度；同一根下尽量保持用户位置。
 - `remember_current`：只缓存完整树，不缓存预览或已取消的树；最多 4 份，按最近使用淘汰最旧。
+- 当前树与会话缓存都以 `Arc<Tree>` 共享：快照写入线程只拿 `Arc::clone`，不在 UI 线程深拷贝整棵树；取消的树和预览树不写快照。
 - `View` 独立保存焦点、选中、历史、过滤文本、过滤结果权重、布局缓存、悬停项和深度。最多 4 个视图共享同一个 `Tree`，但各自有过滤权重数组（每节点 8 字节）。
 - 树图布局缓存以 `generation/focus/depth/area/filter` 为 key；悬停和选中只重绘，不重排。
 

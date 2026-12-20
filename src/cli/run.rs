@@ -160,7 +160,20 @@ pub fn run(request: ScanRequest) -> i32 {
             }
         }
     }
-    0
+    exit_code(result.tree.cancelled)
+}
+
+/// Exit status for a finished CLI scan.
+///
+/// `0` means the report is complete. An interrupted scan still writes its
+/// partial reports, but exits `130` (128 + SIGINT) so scripts cannot mistake
+/// incomplete figures for a complete run.
+pub(super) fn exit_code(cancelled: bool) -> i32 {
+    if cancelled {
+        130
+    } else {
+        0
+    }
 }
 
 fn draw_progress(progress: &Progress) {

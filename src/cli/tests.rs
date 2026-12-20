@@ -1,5 +1,13 @@
 use super::*;
 
+#[test]
+fn interrupted_scan_reports_130() {
+    // A cancelled scan still exports partial reports, so the exit code is the
+    // only signal a script gets that the figures are incomplete.
+    assert_eq!(run::exit_code(false), 0);
+    assert_eq!(run::exit_code(true), 130);
+}
+
 fn args(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()
 }

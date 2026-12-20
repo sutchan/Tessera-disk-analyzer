@@ -3,22 +3,47 @@
 
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::model::{NodeKind, Tree};
 
 use super::{category_index_codec, write_string, write_u32, write_u64, MAGIC, VERSION};
 
+/// Serializes the per-process temp names so two writers in the same process
+/// cannot collide either.
+static SAVE_SEQ: AtomicU64 = AtomicU64::new(0);
+
 /// Writes through a sibling temp file and renames it into place, so a crash
 /// cannot truncate the previous snapshot mid-stream.
 pub fn save(tree: &Tree, path: &Path) -> io::Result<u64> {
     ensure_parent(path)?;
-    let tmp = path.with_extension("shc.tmp");
-    let bytes = save_to(tree, &tmp)?;
+    // The temp name is unique per writer: two independent processes (two app
+    // instances, or the GUI next to a CLI run) must never interleave bytes into
+    // one shared temp file and install the mixture.
+    let tmp = temp_sibling(path);
+    let bytes = match save_to(tree, &tmp) {
+        Ok(bytes) => bytes,
+        Err(err) => {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(err);
+        }
+    };
     // Shared backup/rollback policy: a failed replacement never removes the
-    // previous snapshot before the new one is safely installed.
-    crate::persist::commit_file(&tmp, path)?;
+    // previous snapshot before the new one is safely installed. `commit_file`
+    // leaves the temp file behind on failure, so clean it up here.
+    if let Err(err) = crate::persist::commit_file(&tmp, path) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(err);
+    }
     Ok(bytes)
+}
+
+fn temp_sibling(path: &Path) -> PathBuf {
+    let seq = SAVE_SEQ.fetch_add(1, Ordering::Relaxed);
+    let mut name = path.as_os_str().to_os_string();
+    name.push(format!(".{}-{}.tmp", std::process::id(), seq));
+    PathBuf::from(name)
 }
 
 /// Creates the snapshot's parent directory when it has a real path component.

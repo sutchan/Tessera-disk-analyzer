@@ -1,6 +1,21 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-15 22:36（Asia/Shanghai）
+> 最后更新：2026-12-20 20:06（Asia/Shanghai）
+
+## 2026-12-20
+
+### 代码审查与四处缺陷修复（20:06）
+
+> 来源：用户「审查项目」请求，经弹出选项确认：审查范围为代码缺陷与逻辑错误 + 安全与性能风险 + 规范与文档一致性 + 工程健康与 CI，处理方式为修复并本地验证；后续经弹出选项确认「仅本地提交不推送」「只追加 tasks-done.md」。版本保持 `0.4.4`，未打 tag、未发 Release。
+
+- [x] **快照保存不再整树深拷贝**：`App.tree` 与会话缓存 `App.cache` 改为 `std::sync::Arc<Tree>`（`src/app/core.rs`、`scan/apply.rs`、`scan/live.rs`、`session.rs`），后台快照写入线程只 `Arc::clone` 共享句柄，UI 线程不再对几十万节点做深拷贝，峰值内存也不再翻倍；`install_tree` 改收 `Arc<Tree>`，`open_cached` 直接复用缓存里的 `Arc`。
+- [x] **CLI 中断退出码归位**：`src/cli/run.rs` 新增 `exit_code(cancelled)`，Ctrl-C 取消时返回 `130`（128 + SIGINT），部分报告与部分快照仍照常写出，脚本可据此区分“完整结果”与“数据不完整”；同步 `src/cli/help.rs` 新增 EXIT CODES 段、`docs/functional-spec.md` FR-15 退出码口径、站点 `site/cli/index.html` 退出码表与 FAQ，并新增 `interrupted_scan_reports_130` 单测。
+- [x] **快照临时文件与失败清理**：`src/cache/write.rs` 的固定临时名 `*.shc.tmp` 改为 `<快照>.<pid>-<seq>.tmp`，双开实例或 GUI + CLI 并发写不再互相交错覆盖；序列化失败与替换失败均删除临时文件，缓存测试改为断言“无 tmp 残留”。
+- [x] **设置写入残留清理**：`src/persist.rs` 的 `write_atomic` 在 `commit_file` 失败时删除临时文件，避免写失败后临时负载滞留在配置目录。
+- [x] **快照失败文案国际化**：`src/app/session.rs` 的 `finish_snapshot` 失败与线程中止两条状态消息改走 `Lang` 双语，中文用全角冒号，消除中文模式下的英文硬编码。
+- [x] **文档同步**：`docs/functional-spec.md` 修正快照保存链路的函数名（`persist::write_atomic` → `persist::commit_file`）并补临时文件命名与回滚口径；`docs/architecture.md` §7 补记当前树与会话缓存以 `Arc` 共享、快照线程只克隆句柄。
+- [x] **验证证据**：`cargo-fmt --all -- --check` 退出 0；`cargo clippy --all-targets --all-features -- -D warnings` 零告警；`cargo test --all-targets` 106 项（67+28+11）全过；`scripts/version.py check` 13 面一致；`scripts/site_seo_audit.py --strict` 4 页 0 错误 0 警告；CLI 冒烟（20 文件扫描 + JSON/CSV/HTML/快照四导出，退出码 0，目录无 tmp 残留）；GUI 冒烟 `tessera --shot` 正常出图（354,370 B PNG）。
+- [x] **审查结论与不改项**：门禁全绿、架构稳固。核实为有意设计或需产品决策而未改动：`Scanner` 析构只 detach 不 cancel（文档已写明调用方需显式取消或 join）；连按两次 Ctrl-C 不强退（强退会破坏优雅落盘）；快照 `root_path` 用 `to_string_lossy` 落盘（改原始字节需升快照 `VERSION`，收益不抵风险）；过滤器多个裸关键字后者覆盖前者（既有交互口径）；导出三口径不一致（HTML 全过滤 / JSON 只继承大小下限 / CSV 完整树，已在规格与站点披露，统一会改变用户拿到的结果）。
 
 ## 2026-12-15
 

@@ -23,7 +23,13 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
         file.write_all(bytes)?;
         file.flush()?;
     }
-    commit_file(&tmp, path)
+    let result = commit_file(&tmp, path);
+    if result.is_err() {
+        // `commit_file` never deletes the temp file; without this the failed
+        // payload would linger next to the settings file forever.
+        let _ = std::fs::remove_file(&tmp);
+    }
+    result
 }
 
 /// Moves a fully written temp file into place without ever discarding the old
