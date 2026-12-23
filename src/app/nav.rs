@@ -108,7 +108,7 @@ impl App {
                     }
                     tessera::i18n::Lang::ZhCn => format!("无法打开文件管理器：{err}"),
                 };
-                self.set_status(message)
+                self.set_error(message)
             }
         }
     }
@@ -117,10 +117,22 @@ impl App {
 
     pub fn apply_filter(&mut self) {
         let text = self.view().filter_text.clone();
-        let filter = Filter::parse(&text);
+        let lang = self.lang;
+        let (filter, errors) = Filter::parse_with_errors(&text);
+        // The parser reports English messages; the Chinese UI rebuilds them
+        // from the same unknown tokens so the dynamic text stays localized.
+        let filter_errors: Vec<String> = match lang {
+            tessera::i18n::Lang::En => errors,
+            tessera::i18n::Lang::ZhCn => filter
+                .unknown
+                .iter()
+                .map(|token| format!("无法识别的标记：{token}"))
+                .collect(),
+        };
         let index = self.active;
         let view = &mut self.views[index];
         view.filter = filter;
+        view.filter_errors = filter_errors;
         view.filter_key = None;
     }
 
@@ -152,7 +164,38 @@ impl App {
 
     // ----- status -------------------------------------------------------
 
+    /// Transient informational message (neutral colour, dims after 8 s).
     pub fn set_status(&mut self, message: impl Into<String>) {
-        self.status = Some((message.into(), Instant::now()));
+        self.set_status_kind(StatusKind::Info, message);
+    }
+
+    /// Transient success confirmation (completion colour, dims after 8 s).
+    pub fn set_success(&mut self, message: impl Into<String>) {
+        self.set_status_kind(StatusKind::Success, message);
+    }
+
+    /// Transient failure report. Never dims with age — an error must stay
+    /// readable for as long as it is on screen.
+    pub fn set_error(&mut self, message: impl Into<String>) {
+        self.set_status_kind(StatusKind::Error, message);
+    }
+
+    fn set_status_kind(&mut self, kind: StatusKind, message: impl Into<String>) {
+        self.status = Some(StatusMessage {
+            kind,
+            text: message.into(),
+            at: Instant::now(),
+        });
+    }
+
+    /// Publishes the persistent completion badge for a finished scan.
+    pub(crate) fn set_completion(&mut self, badge: CompletionBadge) {
+        self.completion = Some(badge);
+    }
+
+    /// Drops the completion badge: the tree on screen is no longer a finished
+    /// scan (new scan started, cached scan opened, snapshot restored/failed).
+    pub(crate) fn clear_completion(&mut self) {
+        self.completion = None;
     }
 }

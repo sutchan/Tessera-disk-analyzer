@@ -1,7 +1,5 @@
 use super::*;
 
-use std::time::Instant;
-
 use tessera::format::human_size;
 
 use crate::ui::text::shorten;
@@ -59,14 +57,14 @@ impl App {
                     }
                     tessera::i18n::Lang::ZhCn => format!("无法保存扫描快照：{err}"),
                 };
-                self.set_status(message);
+                self.set_error(message);
             }
             Err(_) => {
                 let message = self.lang.t(
                     "The snapshot writer stopped unexpectedly.",
                     "快照写入线程意外中止。",
                 );
-                self.set_status(message);
+                self.set_error(message);
             }
         }
     }
@@ -82,6 +80,8 @@ impl App {
         }
         self.tree_is_preview = false;
         self.progress = tessera::scanner::Progress::default();
+        // 换树前的收尾：完成态徽标只对「刚刚真实扫描出的这棵树」成立。
+        self.clear_completion();
     }
 
     /// Opens a tree kept in memory from an earlier scan in this session.
@@ -115,7 +115,7 @@ impl App {
                 human_size(size)
             ),
         };
-        self.status = Some((message, Instant::now()));
+        self.set_status(message);
     }
 
     /// Loads the snapshot written by the last successful scan. It can be stale,
@@ -139,7 +139,7 @@ impl App {
                         shorten(&root.display().to_string(), 52)
                     ),
                 };
-                self.status = Some((message, Instant::now()));
+                self.set_status(message);
             }
             Err(err) => {
                 self.snapshot_available = false;
@@ -151,7 +151,7 @@ impl App {
                         format!("无法读取已保存的扫描：{err}")
                     }
                 };
-                self.status = Some((message, Instant::now()));
+                self.set_error(message);
             }
         }
     }

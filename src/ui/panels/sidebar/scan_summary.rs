@@ -39,6 +39,20 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData) {
             .size(10.5)
             .color(palette.accent),
         );
+    } else if let Some(elapsed_ms) = info.completion_ms {
+        // 与状态栏完成态徽标呼应：只在一次真实扫描成功后出现，不随年龄变暗。
+        ui.push_id("sidebar-completion-badge", |ui| {
+            ui.label(
+                RichText::new(fit(
+                    &crate::app::completion_label(data.lang, elapsed_ms),
+                    228.0,
+                    10.5,
+                ))
+                .size(10.5)
+                .strong()
+                .color(data.success),
+            );
+        });
     }
     ui.add_space(3.0);
     ui.label(

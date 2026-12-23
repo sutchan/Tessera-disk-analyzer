@@ -23,7 +23,7 @@ impl App {
         };
         if !path.exists() {
             let message = self.lang.t("That path does not exist.", "该路径不存在。");
-            self.status = Some((format!("{message} {}", path.display()), Instant::now()));
+            self.set_error(format!("{message} {}", path.display()));
             return;
         }
         let previous_scanner = self.scanner.take();
@@ -45,11 +45,16 @@ impl App {
                 self.tree_is_preview = true;
                 self.top_files.clear();
                 self.tag_hits.clear();
+                self.tag_dirty = false;
+                // 新扫描的第一帧预览就重算标签，不必等满一个防抖窗口。
+                self.last_tag_recompute = Instant::now() - super::tag_actions::TAG_DEBOUNCE;
                 self.last_preview = Instant::now();
                 self.scanner = Some(scanner);
                 self.progress = Progress::default();
+                // 新扫描开始：旧的完成态徽标描述的是上一棵树，必须立刻清掉。
+                self.clear_completion();
                 let message = self.lang.t("Scanning", "正在扫描");
-                self.status = Some((format!("{message} {}", path.display()), Instant::now()));
+                self.set_status(format!("{message} {}", path.display()));
                 ctx.request_repaint();
             }
             Err(err) => {
@@ -57,10 +62,7 @@ impl App {
                 // still reachable; only the new request failed.
                 self.scanner = previous_scanner;
                 let message = self.lang.t("Cannot scan", "无法扫描");
-                self.status = Some((
-                    format!("{message} {}: {err}", path.display()),
-                    Instant::now(),
-                ));
+                self.set_error(format!("{message} {}: {err}", path.display()));
             }
         }
     }
@@ -72,10 +74,7 @@ impl App {
     pub fn stop_scan(&mut self) {
         if let Some(scanner) = &self.scanner {
             scanner.cancel();
-            self.status = Some((
-                self.lang.t("Stopping scan…", "正在停止扫描…").to_string(),
-                Instant::now(),
-            ));
+            self.set_status(self.lang.t("Stopping scan…", "正在停止扫描…"));
         }
     }
 

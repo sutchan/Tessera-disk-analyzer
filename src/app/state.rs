@@ -121,6 +121,9 @@ pub struct View {
     pub history: Vec<NodeId>,
     pub filter_text: String,
     pub filter: Filter,
+    /// Localized syntax messages for unrecognized filter tokens, shown inline
+    /// under the filter box.
+    pub filter_errors: Vec<String>,
     pub filtered: Vec<u64>,
     pub(crate) filter_key: Option<(u64, String)>,
     pub tiles: Vec<DrawnTile>,
@@ -132,9 +135,13 @@ pub struct View {
 
 /// Everything that makes tile rectangles stale. Hover, selection and colours
 /// deliberately do not appear here: they are painted on top of cached tiles.
+///
+/// `content_version` 是树的内容版本（`App::content_version`），只在内容指纹变化
+/// 或换入完整树时递增；预览刷新的帧世代（`App::generation`）刻意不放进来，
+/// 这样内容相同的连续预览不会重跑 treemap 布局。
 #[derive(Clone, Debug, PartialEq)]
 pub struct LayoutKey {
-    pub generation: u64,
+    pub content_version: u64,
     pub focus: NodeId,
     pub depth_limit: u8,
     pub area: (i32, i32, i32, i32),
@@ -156,6 +163,7 @@ impl View {
             history: Vec::new(),
             filter_text: String::new(),
             filter: Filter::default(),
+            filter_errors: Vec::new(),
             filtered: Vec::new(),
             filter_key: None,
             tiles: Vec::new(),
