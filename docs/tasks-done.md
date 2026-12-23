@@ -1,6 +1,22 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-20 20:06（Asia/Shanghai）
+> 最后更新：2026-12-23 18:20（Asia/Shanghai）
+
+## 2026-12-23
+
+### 全量审查修复、语义化 ID、源码拆分与 0.4.5 版本（18:20）
+
+> 来源：用户「审查项目代码，识别并修复 bug/语法错误/安全漏洞/性能问题；符合规范；加语义化 ID；拆分超 200 行文件；测试功能完整性；更新文档；版本 bump；提交并推送」请求。经弹出选项确认四项决策：版本 **0.4.5 patch**、语义化 ID **仅 Rust/egui**、拆分 **17 个 Rust 文件**、**直接 push main**。三条并行工作线按文件集独占：core-specialist（核心库）、app-specialist（src/app/）、ui-specialist（src/ui/ 等）。
+
+- [x] **代码审查与修复（17 项，均有证据与回归测试）**：核心库修复 `parse_size` 非有限/越界值饱和为 `u64::MAX`、CLI 选项被当值吞并（`--json --csv`）、快照节点名含 `/` `\` `..` NUL 导致的路径逃逸、快照写入上限与读取 `MAX_NODES` 不一致及 `parent as i32` 回绕、`read_dir` 失败分支漏计 `dirs`、预览树伪装 `cancelled:false`；app 层修复输入框聚焦时 F5/Ctrl+O/Ctrl+1..4 误触发、拖放多文件全量分配 Vec、同 root 预览未递增 `tree_version` 导致过滤权重/侧栏统计/详情停在首帧、失败结果遗留 `tag_hits`/`tag_dirty`/`top_files`、每帧克隆 `filter_text`；ui 层修复树图目录尺寸文字锚点压住子项、`TIGHT_MIN_WIDTH` 与抽屉折叠阈值差 20pt、四视图矮窗口矩形越界、跨模块 `expect`、非目标平台字体候选空实现。
+- [x] **语义化 ID（仅 Rust/egui）**：编号式 ID 改为 kebab-case 语义名——视图切换 `toolbar-view-layout-single/dual/grid`、设置页签按 `code()`、侧栏删标签按 `tag.label`、pane 容器 `treemap-view-pane`；补 `toolbar-volume-*`、`settings-tab-strip`、`details-scroll`、`sidebar-scroll`、`picker-entries-scroll`、`status-bar`、`scan-progress-overlay*`。确认 egui 0.38 的 `Id::unique` 为固定种子哈希、`Id::new` 已弃用，故不批量替换、不改 dialog/popup ID。
+- [x] **源码拆分**：17 个超 200 行文件全拆（toolbar.rs 743、status.rs 565、scan/live.rs 493、core.rs 313、app/mod.rs 307、toolbar_metrics.rs 279、export.rs 257、actions.rs 251、settings.rs 246、theme.rs 221、scan/apply.rs 218、cli/run.rs 208、cache/tests.rs 208、fonts.rs 206、panes/tests.rs 205、bars.rs 202、nav.rs 201）。当前 158 个 `.rs`，**0 个超 200 行**（最大 200），`pub` 接口与既有测试名不变，仅模块路径变化。
+- [x] **规范符合性**：`docs/project-standard.md` §5.1（≤200 行、lib.rs 不依赖 egui、无无守卫 unwrap/todo、unsafe 仅 `ads.rs`）、§5.3、§6（只读、符号链接、参数数组、转义与公式注入、快照上限）、§7（无新增用户可见文案）、§8.1（严格 Clippy）、§8.3（修 bug 先补回归）、§9 均核对通过。
+- [x] **功能完整性与鲁棒性验证**：fmt `--check`、`cargo check --all-targets`、`cargo check --no-default-features --all-targets`、`cargo clippy --all-targets --all-features -- -D warnings`（0 警告）、`cargo test --all-targets` **204 项全绿**（lib 73 / GUI 119 / CLI 12，基线 124 → 204，新增 80 项回归）、`python scripts/version.py check`（13 面一致）、`python scripts/site_seo_audit.py --strict`（0 error / 0 warning）、CLI 真实扫描 + JSON/CSV/HTML 导出冒烟（4 文件 3 目录、314,803 B、三份报告均可读）、`--version` 重建后输出 `0.4.5`。外部门禁 `check_external_gates.py` 仍为 3 项 BLOCK（Wiki 首帖、社交预览、签名 Secrets），属既有管理员 Web UI / 凭据阻塞，非本轮回归。
+- [x] **版本边界**：`VERSION` 0.4.4 → **0.4.5**（patch），13 个派生面由 `scripts/version.py bump patch` 同步；未打 `v0.4.5` tag、未发 Release。修正 `scripts/versioning/surfaces.py` 的「project-standard current release status」契约，允许「已发布 / 待发布」两种措辞、脚本只校验版本号，避免文档谎称未发布版本已发布；`docs/versioning.md` 同步。
+- [x] **文档同步**：`CHANGELOG.md [Unreleased]` 追加 Added/Changed/Fixed/Docs；`docs/architecture.md` 模块树与拆分/ID 说明；`docs/functional-spec.md` FR-12 快照安全口径；`README.md` 已知限制补 Unix 反斜杠文件名快照取舍；`docs/project-standard.md` 当前状态改「0.4.5 待发布」；`docs/project-memory.md` 版本、本轮成果与本机 MSVC/Windows SDK 门禁配方；`docs/tasks.md` 时间戳；`docs/README.md` 索引。
+- [x] **本机门禁环境**：定位并解决 Git Bash `/usr/bin/link` 抢占 MSVC `link.exe` + 缺 `kernel32.lib`/`msvcrt.lib`，配方写入项目记忆（NuGet `winsdk-x64` 导入库 + MSVC `lib/x64` + `bin/Hostx64/x64`），不写入仓库配置。
+- [x] **reduced-motion 收尾**：`src/ui/motion.rs` 的无头测试改为跑两帧（egui `Area` 首帧为 sizing pass 不产出可见 shapes），并在循环内每帧 `textures_delta.clear()` 避免 epaint 的 `Dropped TexturesDelta` panic；`cargo test --bin tessera` 122 项全绿。功能规格 NFR-06、README「减弱动态效果」小节、CHANGELOG Added 与项目记忆同步。
 
 ## 2026-12-20
 

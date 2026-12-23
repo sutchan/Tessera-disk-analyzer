@@ -1,6 +1,6 @@
 # Tessera 技术架构
 
-> 状态：已实现架构说明（不是规划稿）。基线：`0.4.4`（审查起点 `9163bc0`），更新于 2026-12-08。
+> 状态：已实现架构说明（不是规划稿）。基线：`0.4.5`（审查起点 `9163bc0`），更新于 2026-12-08。
 > 功能边界与验收见[功能规格](functional-spec.md)，工程约束见[项目规范](project-standard.md)，结论与风险见[可行性分析](feasibility.md)。
 
 ## 1. 架构目标
@@ -22,7 +22,7 @@ tessera.exe (GUI, Windows Subsystem 2)
    ├─ src/cli/            参数解析与无界面 scan 子命令
    ├─ src/app/            GUI 状态、扫描生命周期、设置、会话缓存
    ├─ src/ui/             egui 面板、树图绘制、品牌徽标、对话框、主题
-   ├─ src/fonts.rs        品牌字体嵌入 + 系统 CJK 字体回退
+   ├─ src/fonts/          品牌字体嵌入 + 系统 CJK 字体回退
    ├─ build.rs            Windows 图标资源（纯 Rust 生成 .res，经 cvtres 转 COFF）
    └─ tessera 核心库
 
@@ -44,6 +44,8 @@ tessera 核心库 (src/lib.rs)
 ├─ i18n.rs     中英文文案选择
 └─ format/     大小、数量、时长、时间格式化
 ```
+
+模块树只列顶层目录。2026-12-23 的源码拆分把 17 个超过 200 行的文件按职责拆为子模块（当前 158 个 `.rs`，最大 200 行），例如 `ui/panels/toolbar/`（绘制 / 菜单 / 视图切换 / 测试）、`app/status/`（绘制 / 测试）、`app/scan/live/`（测试）、`fonts/`（候选路径 / 测试）、`cli/run/`（进度绘制）与 `cache/tests/`（畸形输入）。`pub` 接口与既有测试名不变，只改变模块路径。GUI 的 egui 控件 ID 统一为 kebab-case 语义名（`toolbar-view-layout-single`、`settings-tab-strip`、`treemap-view-pane`、`details-scroll` 等），不再把位置索引当主键；`Id::unique` 仍是固定种子哈希，对话框与弹层 ID 未改。
 
 `gui` 是默认 Cargo feature，启用 `eframe` 与 `sysinfo`；关闭后核心库、`tessera-cli` 和 `tessera` 的扫描路径仍可构建，只是 `tessera` 不带窗口。`sysinfo` 只启用 `disk` feature，避免编译组件、GPU、网络、系统与用户采集器。`screenshot` 是开发专用 feature，只在生成 README 截图时引入 `image`。
 

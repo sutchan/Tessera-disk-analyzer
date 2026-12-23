@@ -1,6 +1,6 @@
 # Tessera 项目记忆
 
-> 面向后续接手者的当前状态快照。最后更新：2026-12-15，对应 `0.4.4`（待发布修复：健壮性加固 + 源码拆分 + 展示页内容校正）。
+> 面向后续接手者的当前状态快照。最后更新：2026-12-23，对应 `0.4.5`（待发布：全量审查修复 + 语义化 ID + 17 文件源码拆分 + 版本契约修正）。
 > 规范以[项目规范](project-standard.md)为准，结构以[技术架构](architecture.md)为准，任务以[任务清单](tasks.md)为准；本文件只记录跨会话需要快速恢复的上下文。
 
 ## 身份与入口
@@ -12,12 +12,15 @@
 
 ## 当前版本与发布
 
-- 唯一版本源：仓库根 `VERSION`，当前 `0.4.4`。
+- 唯一版本源：仓库根 `VERSION`，当前 `0.4.5`（2026-12-23 bump patch，13 个派生面已同步）。`v0.4.5` 尚未打 tag，未发 Release；README 与展示页下载入口已指向该待发布 tag，必须在同一发布窗口推 tag 后由 Release workflow 构建产物。
 - 派生面共 13 处，由 `scripts/version.py` 管理：`Cargo.toml`、`Cargo.lock`、中英文 README、展示页徽标/中英文版本说明/Release 按钮、`site/README.md`、项目规范、架构、功能规格。
 - 历史面（CHANGELOG 旧段落、tasks-done、可行性快照、旧 tag/Release、第三方依赖版本）不参与同步。
 - 发布顺序：功能提交 → CI 全绿 → `VERSION` 提升与派生 → 版本提交 → CI 全绿 → `vX.Y.Z` tag → Release workflow。禁止先发 tag 再改版本。
 - 2026-12-12 代码审查修复为进入 `0.4.4` 之后的待发布变更：去除聚合/预览子列表克隆、饱和算术与边界加固、快照根路径长度扣减、标签位掩码越界防护、祖先遍历防环、Esc 层级关闭弹窗、过滤全空提示、导出失败文案收敛；`VERSION` 仍保持 `0.4.4`，尚未打 tag 或发 Release。本地 91 项测试、严格 Clippy 与格式门禁通过；三平台结论以 CI 为准。
-- 本轮遗留项（CLI Ctrl-C 取消、原子写回滚、JSON 深度兜底、TagSet 封装、预览缓存抖动/快照写阻塞、命名与魔法数字）已登记在 `docs/tasks.md` P3，附退出条件；不要在未评估前并入发布版本。
+- 2026-12-23 全量审查修复与拆分仍属 `0.4.5` 的待发布内容：修复 `parse_size` 溢出、CLI 选项值吞并、快照节点名路径逃逸与写入上限不一致、预览 `cancelled` 伪装、live 目录计数、GUI 快捷键在输入框聚焦时误触发、同 root 预览的 `tree_version` 失效、树图文字锚点 / 工具栏阈值 / 四视图裁剪等 17 项；17 个超 200 行文件全部拆为子模块（158 个 `.rs`，最大 200 行）；egui 控件 ID 改为 kebab-case 语义名。新增 80 项回归测试，全量 204 项通过（lib 73 / GUI 119 / CLI 12），严格 Clippy 0 警告、fmt 与无 GUI 构建通过，CLI 真实扫描 + JSON/CSV/HTML 导出冒烟通过。
+- 版本契约修正：`scripts/versioning/surfaces.py` 的「project-standard current release status」现在接受「已发布 / 待发布」两种措辞，脚本只校验版本号一致，不再把未发布版本写成已发布；`docs/versioning.md` 已同步。
+- 新增 reduced-motion 支持（`src/ui/motion.rs`，WCAG 2.3.3）：跟随系统偏好（Windows `SPI_GETCLIENTAREAANIMATION` / macOS `reduceMotion` / Unix 环境变量与 GNOME `enable-animations`），`TESSERA_REDUCE_MOTION=1|0` 可覆盖；开启后关闭 egui 动画、扫描浮层用静态指示点与静止进度条。功能规格 NFR-06、README、CHANGELOG 已同步。
+- 本轮遗留项（CLI Ctrl-C 取消、原子写回滚、JSON 深度兜底、TagSet 封装、预览缓存抖动/快照写阻塞、命名与魔法数字）此前已收口或登记在 `docs/tasks.md` P3，附退出条件；不要在未评估前并入发布版本。
 - 2026-12-15 健壮性加固仍属 `0.4.4` 之后的待发布变更，`VERSION` 保持 `0.4.4`（不 bump，下载入口仍指向已发布的真实 v0.4.4 产物与其 SHA256）：`finalize`/`filtered_sizes`/`TagSet::hits` 加环访问守卫、GUI 与 CLI 改用 `args_os()` 容忍非 UTF-8 路径、快照写入不再在持树借用时 join 旧 writer；展示页纠正 egui 0.37 / Ctrl-C / 压缩稀疏去重 / 下载平台文案与 13 ms 基准口径；Python 审计脚本拆为 `scripts/seo/`、`scripts/versioning/`，`tree.rs` 查询方法拆到 `tree/lookup.rs`。本地 104 项测试（67+27+10）、严格 Clippy、`fmt --check`、无 GUI 构建、`version.py check`、展示页 SEO 严格审计 0/0 全绿；三平台结论以 CI 为准。
 
 ## 工程约束
@@ -40,6 +43,16 @@ python scripts/version.py sync
 ```
 
 Windows 本机若默认 PATH 没有 Rust，可使用已安装的 stable MSVC 工具链目录；链接依赖 Visual Studio 的 MSVC `link.exe` 与可用 Windows SDK 导入库。该环境属于本机特例，不写入仓库配置。
+
+**本机完整门禁配方（Git Bash）**：默认 PATH 下 `/usr/bin/link`（GNU coreutils）会抢占 MSVC `link.exe`，报 `link: missing operand after '\377\376'`；把 MSVC 置前后又会报 `LNK1181: 无法打开输入文件 kernel32.lib` / `msvcrt.lib`。三行 export 可解：
+
+```bash
+MSVC="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.44.35207"
+export PATH="$MSVC/bin/Hostx64/x64:$PATH"
+export LIB="C:\\Users\\Admin\\toolchains\\winsdk-x64\\c\\um\\x64;C:\\Users\\Admin\\toolchains\\winsdk-x64\\c\\ucrt\\x64;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64"
+```
+
+SDK 导入库来自 NuGet 包 `Microsoft.Windows.SDK.CPP.x64`（`C:\Users\Admin\toolchains\winsdk-x64`），CRT 库在 MSVC `lib/x64`，`cvtres.exe` 在 MSVC `bin/Hostx64/x64`。`cargo build` 后 `tessera-cli --version` 读取 `env!("CARGO_PKG_VERSION")`，冒烟前记得重建，否则会看到旧版本号。
 
 ## 近期关键决策
 

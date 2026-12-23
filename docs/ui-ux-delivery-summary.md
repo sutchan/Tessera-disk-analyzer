@@ -114,7 +114,7 @@
 
 ## 六、遗留项（框架限制 / 低优先）
 
-1. **egui 0.38 无 reduced-motion API**；桌面 spinner / 动画进度条未覆盖系统减弱动画偏好。
+1. **reduced-motion 降级**：已接入 `src/ui/motion.rs`——Windows `SPI_GETCLIENTAREAANIMATION`、macOS `reduceMotion`、Unix 环境变量 / GNOME `enable-animations`，并支持 `TESSERA_REDUCE_MOTION=1|0` 覆盖；开启后扫描浮层用静态指示点与静止条，egui `animation_time` 归零。
 2. **`fit()` 字体度量采样表**：已接入 Space Grotesk `cmap`+`hmtx` 实测 ASCII / Latin-1 / 常用符号步进表（`src/ui/text.rs`），并消除「未超宽也预留省略号」的保守截断；CJK 仍按系统回退 ~1 em 估算。
 3. **自绘 treemap tile 不入无障碍树**：egui `Painter` 自绘的框架限制，标准控件已通过 accesskit 暴露，所有操作保留键盘等价路径。
 4. **~538pt 以下工具栏不再保证不重叠**：`c8239aa` 已把「打开…/导出▼」收进 `···` 溢出菜单，实测硬下限约 538pt；窗口最小尺寸同步放宽至 540×360（`src/app/mod.rs`），真机可达全部窄窗档位。

@@ -1,6 +1,6 @@
 # Tessera 文档索引
 
-> 中文文档为主；英文产品说明见 [README.en.md](README.en.md)。最后更新：2026-12-14。
+> 中文文档为主；英文产品说明见 [README.en.md](README.en.md)。最后更新：2026-12-23。
 
 ## 产品与决策
 

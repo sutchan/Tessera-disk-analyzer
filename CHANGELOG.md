@@ -29,6 +29,11 @@ All notable changes to Tessera are recorded here. The format follows
   standard-library audit of every page plus sitemap, robots and `llms.txt`, with
   baseline comparison, a `site seo/geo` CI job, `docs/site-seo-geo.md`, and
   before/after reports (`docs/site-seo-before.json`, `docs/site-seo-baseline.json`).
+- Reduced-motion support (WCAG 2.3.3): `src/ui/motion.rs` reads the OS
+  preference (Windows `SPI_GETCLIENTAREAANIMATION`, macOS `reduceMotion`, Unix
+  env vars and GNOME `enable-animations`), overridable with
+  `TESSERA_REDUCE_MOTION=1|0`. When active, egui animation time is zeroed, the
+  scan spinner becomes a static dot and the progress bar stops animating.
 
 ### Changed
 
@@ -148,6 +153,30 @@ All notable changes to Tessera are recorded here. The format follows
   joining a previous writer; a pending background writer is awaited before a
   new one starts instead of being detached, so write errors are never silently
   dropped and two threads cannot race on the same snapshot path.
+- Review pass (2026-12-23): `parse_size` rejects non-finite or out-of-range
+  `--min-size` values instead of saturating to `u64::MAX`; a CLI option used as
+  another option's value (for example `--json --csv`) is reported as a missing
+  value rather than creating a file named `--csv`.
+- Snapshot loading rejects node names that are not a single path component
+  (including NUL), closing a path-escape route when a restored tree becomes a
+  report or file-manager path. Snapshot writing now caps nodes at the same
+  `MAX_NODES` as loading and reports parent ids that do not fit `i32`. Live
+  progress counts a directory whose `read_dir` failed so the live folder total
+  matches the final summary; preview trees carry the real `cancelled` flag
+  instead of pretending to be complete.
+- GUI state: `handle_keys` no longer triggers F5 / Ctrl+O / Ctrl+1..4 while a
+  text field is focused; dropped files take the first entry without allocating
+  a `Vec`; same-root preview refreshes that actually append nodes now bump
+  `tree_version`, so filter weights, sidebar totals and detail rows stop
+  reading stale first-frame data; failed preview/scan results clear stale tag
+  hits, the tag dirty flag and the top-files cache. Filter and frame-cache
+  lookups no longer clone `filter_text` on a cache hit.
+- GUI layout: directory size text aligns with the header top instead of
+  overlapping child tiles; the compact toolbar threshold matches the drawer
+  collapse width after subtracting row margins; quad-pane rectangles are
+  clipped to the available area so a short window cannot draw outside it.
+  A cross-module `expect` in the pane renderer became a guarded early return,
+  and non-Windows/non-Unix font candidates now have a compilable empty impl.
 
 ### Changed
 
@@ -166,6 +195,20 @@ All notable changes to Tessera are recorded here. The format follows
   public commands behave identically and the managed version surfaces remain
   a single source of truth. `src/model/tree.rs` is split so its query helpers
   live in `src/model/tree/lookup.rs`, keeping every source file ≤200 lines.
+- Version bumped to `0.4.5` (patch) across `VERSION` and its 13 managed
+  surfaces. The `project-standard current release status` surface now accepts
+  either "已发布" or "待发布" wording, so the version checker no longer forces
+  the docs to claim an unreleased tag exists; `docs/versioning.md` records the
+  contract. Tag `v0.4.5` has not been created and no Release was published.
+- All 17 Rust files over the 200-line limit were split into focused
+  submodules (158 `.rs` files, none above 200 lines), covering the GUI
+  toolbar/status/preview/settings/theme/fonts/panes/bars, the app state and
+  navigation layers, and the CLI and cache test modules. Public interfaces and
+  existing test names are unchanged.
+- egui widget ids are semantic kebab-case names instead of positional indices:
+  view-layout buttons, settings tabs, sidebar tag removal, treemap panes,
+  volume popup controls and three scroll containers. `Id::unique` remains a
+  stable hash, so dialog and popup ids were deliberately left alone.
 
 ### Docs
 
@@ -175,6 +218,11 @@ All notable changes to Tessera are recorded here. The format follows
   evidence, and refreshed both documents' status fields to 2026-12-15 21:42.
   No completion was claimed for items that still require administrator Web UI
   actions or signing Secrets. Version stays `0.4.4`.
+- 2026-12-23 review documentation pass: `docs/architecture.md`,
+  `docs/functional-spec.md` (FR-12 snapshot rules), `README.md` known limits,
+  `docs/project-memory.md`, `docs/tasks.md`, `docs/tasks-done.md` and
+  `docs/README.md` synced with the 0.4.5 split, the snapshot hardening, the
+  new semantic ids and the local MSVC/Windows-SDK link environment recipe.
 
 ## [0.4.4] - 2026-12-08
 
