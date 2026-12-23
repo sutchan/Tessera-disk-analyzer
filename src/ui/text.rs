@@ -22,14 +22,21 @@ pub fn fit(text: &str, max_width: f32, font_size: f32) -> String {
     out
 }
 
+/// Approximate advance width. ASCII factors are measured from the brand face
+/// (`SpaceGrotesk.ttf`, the proportional default since fonts.rs installs it):
+/// lowercase 0.555, uppercase 0.625, digits 0.638, space 0.258 em. The old
+/// factors came from Ubuntu-Light (lowercase 0.502) and under-counted by ~5%,
+/// which let tile labels spill past their tile.
 pub fn char_width(ch: char, font_size: f32) -> f32 {
     if ch.is_ascii() {
         if ch == ' ' {
-            font_size * 0.28
+            font_size * 0.26
         } else if ch.is_ascii_uppercase() {
-            font_size * 0.62
+            font_size * 0.63
+        } else if ch.is_ascii_digit() {
+            font_size * 0.64
         } else {
-            font_size * 0.53
+            font_size * 0.555
         }
     } else if ch as u32 >= 0x1100 {
         // CJK, Hangul, full-width punctuation and emoji are roughly square.
@@ -75,5 +82,16 @@ mod tests {
     fn shorten_keeps_prefix() {
         assert_eq!(shorten("abcdef", 3), "ab…");
         assert_eq!(shorten("ab", 3), "ab");
+    }
+
+    #[test]
+    fn ascii_factors_track_the_brand_face() {
+        let size = 100.0;
+        assert!((char_width('a', size) - 55.5).abs() < 0.5);
+        assert!((char_width('A', size) - 63.0).abs() < 0.5);
+        assert!((char_width('7', size) - 64.0).abs() < 0.5);
+        assert!((char_width(' ', size) - 26.0).abs() < 0.5);
+        // Digits are wider than lowercase letters in Space Grotesk.
+        assert!(char_width('0', size) > char_width('o', size));
     }
 }

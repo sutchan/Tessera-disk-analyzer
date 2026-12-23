@@ -8,7 +8,7 @@ use tessera::treemap::squarify;
 use super::{DrawnTile, Input, LayoutStats, MAX_RECTS};
 
 /// Recomputes tile rectangles for `area`. Call only when the focus, filter,
-/// depth limit, generation or area actually changed.
+/// depth limit, content_version or area actually changed.
 pub fn layout(area: Rect, input: &Input<'_>, tiles: &mut Vec<DrawnTile>) -> LayoutStats {
     tiles.clear();
     if !input.tree.contains(input.focus) {

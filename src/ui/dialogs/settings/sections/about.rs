@@ -65,13 +65,10 @@ pub(crate) fn about(ui: &mut egui::Ui, lang: Lang, palette: Palette) {
             .size(10.5)
             .color(palette.dim),
     );
+    // 路径走 proportional：CJK 回退只装在 Proportional 族里（见 fonts.rs），
+    // 用 monospace 会让中文用户名下的路径变成方框。
     ui.add(
-        egui::Label::new(
-            RichText::new(Settings::path().display().to_string())
-                .monospace()
-                .size(10.5),
-        )
-        .wrap(),
+        egui::Label::new(RichText::new(Settings::path().display().to_string()).size(10.5)).wrap(),
     );
     ui.label(
         RichText::new(lang.t("Snapshot", "快照"))
@@ -80,9 +77,7 @@ pub(crate) fn about(ui: &mut egui::Ui, lang: Lang, palette: Palette) {
     );
     ui.add(
         egui::Label::new(
-            RichText::new(tessera::cache::default_path().display().to_string())
-                .monospace()
-                .size(10.5),
+            RichText::new(tessera::cache::default_path().display().to_string()).size(10.5),
         )
         .wrap(),
     );

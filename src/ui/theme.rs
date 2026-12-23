@@ -60,6 +60,8 @@ pub struct Palette {
     pub dim: Color32,
     pub accent: Color32,
     pub accent_soft: Color32,
+    /// Shared success/completion colour (status bar badge, sidebar summary).
+    pub success: Color32,
     pub dir_fill: Color32,
     pub dir_header: Color32,
     pub dir_empty: Color32,
@@ -82,6 +84,7 @@ impl Palette {
                 dim: rgb(0x94, 0xa1, 0xb4),
                 accent: rgb(0x4f, 0x8c, 0xff),
                 accent_soft: rgb(0x24, 0x35, 0x52),
+                success: rgb(0x4c, 0xc3, 0x8a),
                 dir_fill: rgb(0x1d, 0x24, 0x2d),
                 dir_header: rgb(0x2b, 0x35, 0x42),
                 dir_empty: rgb(0x16, 0x1b, 0x22),
@@ -110,6 +113,7 @@ impl Palette {
                 dim: rgb(0x5a, 0x66, 0x78),
                 accent: rgb(0x25, 0x63, 0xeb),
                 accent_soft: rgb(0xdd, 0xe9, 0xff),
+                success: rgb(0x11, 0x7a, 0x43),
                 dir_fill: rgb(0xee, 0xf1, 0xf5),
                 dir_header: rgb(0xdf, 0xe6, 0xef),
                 dir_empty: rgb(0xf8, 0xfa, 0xfc),
@@ -191,4 +195,27 @@ pub fn apply(ctx: &egui::Context, mode: ThemeMode) {
 
 pub const fn rgb(r: u8, g: u8, b: u8) -> Color32 {
     Color32::from_rgb(r, g, b)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{rgb, Palette, ThemeMode};
+
+    #[test]
+    fn palette_success_uses_the_theme_tuned_values() {
+        assert_eq!(Palette::new(ThemeMode::Dark).success, rgb(0x4c, 0xc3, 0x8a));
+        assert_eq!(
+            Palette::new(ThemeMode::Light).success,
+            rgb(0x11, 0x7a, 0x43)
+        );
+    }
+
+    #[test]
+    fn palette_success_is_distinct_from_error_and_dim() {
+        for mode in [ThemeMode::Dark, ThemeMode::Light] {
+            let palette = Palette::new(mode);
+            assert_ne!(palette.success, palette.error);
+            assert_ne!(palette.success, palette.dim);
+        }
+    }
 }

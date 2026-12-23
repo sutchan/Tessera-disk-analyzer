@@ -42,7 +42,7 @@ pub struct Input<'a> {
 }
 
 /// Recomputes tile rectangles for `area`. Call only when the focus, filter,
-/// depth limit, generation or area actually changed.
+/// depth limit, content_version or area actually changed.
 ///
 /// Implementation lives in `layout.rs`; this module owns the shared types.
 pub use layout::layout;
