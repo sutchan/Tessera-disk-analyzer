@@ -38,7 +38,9 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
     let tree = app.tree.as_ref().expect("panes are only drawn with a tree");
     let tags = &app.tags;
     let tag_hits = &app.tag_hits;
-    let generation = app.generation;
+    // 布局键用「内容版本」而不是「帧/预览世代 `generation`」：预览每 260 ms
+    // 刷新一次，但内容指纹没变时 `content_version` 不变，布局可直接复用。
+    let content_version = app.content_version;
     let view = &mut app.views[index];
     if !tree.contains(view.focus) {
         view.focus = tree.root;
@@ -75,7 +77,7 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
             tag_hits,
         };
         let layout_key = LayoutKey {
-            generation,
+            content_version,
             focus: view.focus,
             depth_limit: view.depth_limit,
             area: (
