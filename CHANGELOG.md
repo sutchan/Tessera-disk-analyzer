@@ -121,7 +121,11 @@ All notable changes to Tessera are recorded here. The format follows
   path, so on the non-interactive hosted runner the basic-UI/error dialog hung
   indefinitely. It now passes an absolute path, uses `/qn /norestart` with a
   verbose log, has its own 10-minute step timeout and prints the log tail on
-  failure. `docs/installer.md` §6 documents the constraint.
+  failure. The unpack checks also had a second long-hidden bug: they looked in
+  `TARGETDIR` root, while the WiX `INSTALLFOLDER` extracts to
+  `TARGETDIR\Tessera\`; they now check that directory and compare each file's
+  SHA256 with the built artifact. Both fixes were reproduced locally with the
+  same WiX v3.14 toolchain. `docs/installer.md` §6 documents the layout.
 - Live scan progress no longer counts the scan root twice; the folder count now
   matches the final summary.
 - The details content list keeps zero-byte files and empty folders visible when

@@ -120,8 +120,21 @@ jobs:
             if (Test-Path $log) { Get-Content $log -Tail 40 }
             throw "msiexec 行政解包失败，退出码 $($proc.ExitCode)"
           }
+          # WXS 的 INSTALLFOLDER 名为 Tessera，行政解包落到 TARGETDIR\Tessera\，
+          # 而不是 TARGETDIR 根目录；原来的根目录检查被 /qb 挂起掩盖，从未执行到。
+          $payload = Join-Path $target 'Tessera'
+          $sources = @{
+            'tessera.exe'     = 'target/release/tessera.exe'
+            'tessera-cli.exe' = 'target/release/tessera-cli.exe'
+            'LICENSE'         = 'LICENSE'
+          }
           foreach ($name in @('tessera.exe', 'tessera-cli.exe', 'LICENSE')) {
-            if (-not (Test-Path (Join-Path $target $name))) { throw "MSI 解包缺少 $name" }
+            $unpacked = Join-Path $payload $name
+            if (-not (Test-Path $unpacked)) { throw "MSI 解包缺少 $name（$unpacked）" }
+            $built = $sources[$name]
+            $a = (Get-FileHash $unpacked -Algorithm SHA256).Hash
+            $b = (Get-FileHash $built -Algorithm SHA256).Hash
+            if ($a -ne $b) { throw "MSI 解包 $name 与构建产物哈希不一致" }
           }
           Write-Host "MSI 行政解包验证通过：$msi"
 
