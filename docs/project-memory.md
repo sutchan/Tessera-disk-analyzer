@@ -12,7 +12,7 @@
 
 ## 当前版本与发布
 
-- 唯一版本源：仓库根 `VERSION`，当前 `0.4.5`（2026-12-23 bump patch，13 个派生面已同步）。`v0.4.5` tag 已推送，Release 由 tag 驱动的 `release.yml` 构建并发布；README 与展示页下载入口指向该 tag。
+- 唯一版本源：仓库根 `VERSION`，当前 `0.4.5`（2026-12-23 bump patch，13 个派生面已同步）。`v0.4.5` tag 已推送，Release workflow run `51326479244` 8/8 全绿并于 12:07 UTC 发布 [v0.4.5](https://github.com/sutchan/Tessera-disk-analyzer/releases/tag/v0.4.5)，12 个资产（三平台 zip/tar.gz + MSI/DMG/DEB + 各自 sha256）；README 与展示页下载入口指向该 tag。
 - 派生面共 13 处，由 `scripts/version.py` 管理：`Cargo.toml`、`Cargo.lock`、中英文 README、展示页徽标/中英文版本说明/Release 按钮、`site/README.md`、项目规范、架构、功能规格。
 - 历史面（CHANGELOG 旧段落、tasks-done、可行性快照、旧 tag/Release、第三方依赖版本）不参与同步。
 - 发布顺序：功能提交 → CI 全绿 → `VERSION` 提升与派生 → 版本提交 → CI 全绿 → `vX.Y.Z` tag → Release workflow。禁止先发 tag 再改版本。
@@ -75,7 +75,7 @@ SDK 导入库来自 NuGet 包 `Microsoft.Windows.SDK.CPP.x64`（`C:\Users\Admin\
 - `one-file-system` 仅 Unix 生效；Windows 按盘符自然分段。
 - 文件大小为逻辑长度，压缩、稀疏、去重文件可能高估；硬链接会重复计入。
 - 非 UTF-8 文件名会被跳过并计错；GUI 的 CJK 字体依赖系统字体。
-- 100 万节点、慢盘与四视图过滤尚未压测；当前公开基线为 40 万文件 / 146 秒 / 162 MB。
+- 100 万节点合成树冷扫描已压测（2026-12-23 本机 Windows x64）：1,000,000 文件 / 1,001 目录，扫描 3.44s、扫描 + 三导出 31.59s（导出开销 28.15s），JSON 90,102,526 B / CSV 93,000,078 B（100 万行）/ HTML 3,568 B，无权限错误；慢盘与四视图过滤仍未压测，当前公开基线仍为 40 万文件 / 146 秒 / 162 MB。
 - GitHub Wiki 首帖与社交预览上传仍待网页操作收口。
 - 展示站英文没有独立 URL；`/guide/`、`/cli/` 的 H1 纯文本同时包含中英文（DOM 双写），适合人类与检索，不适合逐字引用锚点。
 

@@ -36,7 +36,7 @@ python scripts/version.py check
 - **自绘 treemap 瓦片不入无障碍树**：egui `Painter` 自绘的框架限制；标准控件已通过 accesskit 暴露，所有操作保留键盘等价路径。
 - 没有 egui 交互自动化，也没有屏幕阅读器专项验收；`cargo test` 只能覆盖纯几何与状态逻辑。
 - 本机 2026-12-23 尝试 `cargo run --features screenshot --bin tessera -- --shot ...` 渲染一帧，180 秒超时、未产出 PNG，判定为无交互桌面环境限制，**不作为 GUI 启动失败的证据**。
-- 100 万节点、慢盘、四视图过滤尚未压测；与无障碍无关但同属 NFR 待补能力。
+- 100 万节点合成树冷扫描已压测（2026-12-23，见 `docs/tasks-done.md`），但慢盘、四视图过滤与 GUI 侧大树的无障碍表现仍未验收；与本报告相关的是 GUI 交互仍缺屏幕阅读器自动化。
 
 ## 4. 结论
 

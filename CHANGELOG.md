@@ -6,6 +6,16 @@ All notable changes to Tessera are recorded here. The format follows
 
 ## [Unreleased]
 
+### Tests
+
+- Million-node synthetic stress run on Windows x64: 1,000,000 empty files in
+  1,000 folders (1,001,001 nodes). `tessera-cli` scanned it in 3.44s and
+  scanned plus JSON/CSV/HTML exports in 31.59s, with 0 permission errors and
+  `cancelled=false`. JSON 90,102,526 B, CSV 93,000,078 B (1,000,000 rows),
+  HTML 3,568 B. This is a single cold scan of an all-empty-file synthetic tree,
+  not a general benchmark; the published 400k files / 146s / 162 MB baseline
+  is unchanged. Slow-disk and four-view filtering remain untested.
+
 ## [0.4.5] - 2026-12-23
 
 ### Added

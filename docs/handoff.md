@@ -49,7 +49,7 @@ py -3 scripts/sync_wiki.py             # 克隆 Wiki → 复制 docs/wiki/*.md �
 **一次性人工步骤**：
 
 1. 打开仓库 Settings → General → Social preview → Upload an image。
-2. 选择 `docs/social-preview.png`（1280×640，标注 `0.4.4`，与已发布的 v0.4.4 一致，231,435 B）。注：`VERSION` 当前为 `0.4.5`（待发布），若要求预览图版本标注与 `VERSION` 一致，需先按 `docs/brand.md` 重新生成该图；上传现有图不影响 `social_preview` 门禁判定。
+2. 选择 `docs/social-preview.png`（1280×640，标注 `0.4.4`，与已发布的 v0.4.4 一致，231,435 B）。注：`VERSION` 当前为 `0.4.5`（已发布），预览图标注仍是 `0.4.4`；若要求图与 `VERSION` 一致，需先按 `docs/brand.md` 重新生成该图；上传现有图不影响 `social_preview` 门禁判定。
 3. 保存后等待 CDN 刷新（通常数分钟）。
 
 GitHub 无上传 API；仓库内新图已就绪，无需重新生成。细节见

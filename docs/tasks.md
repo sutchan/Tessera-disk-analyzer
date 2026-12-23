@@ -1,7 +1,7 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-23 19:49（Asia/Shanghai）
+> 最后更新：2026-12-23 20:19（Asia/Shanghai）
 
 ## 进行中
 
@@ -46,5 +46,5 @@
 - GUI 的 HTML 导出应用当前完整过滤，JSON 只继承过滤的大小下限，CSV 导出完整树；三份报告口径不同。
 - CLI 帮助/终端报告固定英文，HTML 报告固定中文；Ctrl-C 现在优雅取消并落盘部分报告，BrokenPipe 已容忍。
 - CJK 字体依赖系统字体，缺少时中文可能显示方框；GUI 无障碍与 UI 自动化验收尚未完成。
-- 100 万节点、慢盘、四视图过滤尚未压测；当前性能基线为 40 万文件 / 146 秒 / 162 MB。
+- 100 万节点合成树冷扫描已压测（2026-12-23，本机 Windows x64）：1,000,000 文件 / 1,001 目录，CLI 扫描 3.44s、扫描 + JSON/CSV/HTML 三导出 31.59s，`permission_errors=0`、`cancelled=false`；详见 [tasks-done.md](tasks-done.md) 与 `docs/a11y-acceptance.md`。慢盘与四视图过滤仍未压测；公开性能基线仍为 40 万文件 / 146 秒 / 162 MB，该单次合成树数据不替代通用 benchmark。
 - 本机 Windows 构建依赖 NuGet 补的 Windows SDK 导入库（详见 [tasks-done.md](tasks-done.md)）。
