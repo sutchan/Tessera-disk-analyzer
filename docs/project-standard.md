@@ -173,7 +173,7 @@ cargo build --release --bin tessera --bin tessera-cli
 - Windows 10/11 x64 是主要支持平台；macOS/Linux 当前是源码构建与 CI 覆盖。
 - 所有平台特定代码必须用 `cfg` 隔离，并提供非目标平台的可编译空实现；不得让非 Windows 构建因 ADS/资源管理器代码失败。
 - Unix `one-file-system` 必须保持语义；Windows 不得伪造“跨盘扫描”。
-- CJK 字体从系统加载，不打包；新增字体路径必须考虑缺失时的降级。
+- 品牌字体 Space Grotesk 随程序打包；CJK 字体仍从系统加载，不打包；新增字体路径必须考虑缺失时的降级。
 - 非 UTF-8 文件名、硬链接、逻辑大小与分配大小差异必须写入功能规格和 README 的已知限制。
 - 在 macOS/Linux 宣称“桌面可用”前，至少完成一次真实 GUI 启动、字体、拖拽和文件管理器联动验收。
 

@@ -22,7 +22,7 @@ tessera.exe (GUI, Windows Subsystem 2)
    ├─ src/cli/            参数解析与无界面 scan 子命令
    ├─ src/app/            GUI 状态、扫描生命周期、设置、会话缓存
    ├─ src/ui/             egui 面板、树图绘制、品牌徽标、对话框、主题
-   ├─ src/fonts.rs        系统 CJK 字体回退
+   ├─ src/fonts.rs        品牌字体嵌入 + 系统 CJK 字体回退
    ├─ build.rs            Windows 图标资源（纯 Rust 生成 .res，经 cvtres 转 COFF）
    └─ tessera 核心库
 
@@ -202,12 +202,12 @@ Windows 构建用纯 Rust `build.rs` 解析 `assets/brand/tessera.ico`，生成 
 | 平台 | 状态 | 说明 |
 |------|------|------|
 | Windows 10/11 x64 | 主要支持 | GUI 与 CLI 双二进制；GUI release 为 Subsystem 2，CLI 为 Subsystem 3 |
-| macOS | 源码构建 / CI 覆盖 | 无签名、无 DMG；字体从系统路径加载 |
+| macOS | 源码构建 / CI 覆盖 | 无签名、无 DMG；品牌字体随程序打包，CJK 字体从系统路径加载 |
 | Linux | 源码构建 / CI 覆盖 | 需要 X11/Wayland 开发库；`one-file-system` 生效 |
 
 Windows 的盘符天然形成文件系统边界，`one_file_system` 在非 Unix 上是空操作。符号链接在所有平台只计数不跟随；Windows junction 经抽查按 symlink 处理。非 UTF-8 文件名在扫描时被跳过并计入错误，根路径和导出路径使用 `to_string_lossy()`；这两点意味着 Unix 极端文件名可能被少计或显示替换字符。
 
-CJK 字体不随程序打包，GUI 启动时从系统字体目录加载（可用 `TESSERA_FONT` / `TESSERA_FONT_INDEX` 覆盖）；找不到字体时中文可能显示为方框。
+品牌字体 Space Grotesk 随程序打包；CJK 字体仍从系统字体目录加载（可用 `TESSERA_FONT` / `TESSERA_FONT_INDEX` 覆盖）；找不到字体时中文可能显示为方框。
 
 ## 12. 可观测性与故障处理
 

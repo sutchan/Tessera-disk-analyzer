@@ -15,7 +15,7 @@ tessera --views 4 ~/Pictures   # 一次扫描开四个视图
 - 左侧磁盘卷或工具栏选择路径，开始扫描；
 - 单击左上角磁盘卷按钮切换卷，双击直接扫描下一个卷；
 - 扫描与停止合并为一个主按钮；
-- `1` / `2` / `4` 切换视图数量；
+- `1` / `2` / `4` 切换视图数量；窗口太窄时视图会临时降级（4→2→1）、侧栏与详情栏收起为可唤出抽屉，拉宽窗口自动恢复，不改已保存的布局与面板设置；
 - `导出 ▼` 菜单提供 HTML、JSON、CSV；
 - 过滤框支持大小、扩展名、类型和名称条件；
 - 设置页包含“通用 / 扫描 / 界面 / 关于”，可切换语言与主题、调整线程、ADS、启动恢复、面板显示和默认缩放深度。
@@ -79,7 +79,7 @@ tessera-cli scan ~/Movies --snapshot movies.tsc --streams
 - ADS 字节单独统计，不计入文件本体面积。
 - 符号链接永不跟随，只计数。
 - 非 UTF-8 文件名会被跳过并计错。
-- CLI 帮助和终端报告固定英文，HTML 报告固定中文；CJK 字体从系统加载，可用 `TESSERA_FONT` 指定。
+- CLI 帮助和终端报告固定英文，HTML 报告固定中文；品牌字体 Space Grotesk 随程序打包，CJK 字体从系统加载，可用 `TESSERA_FONT` / `TESSERA_FONT_INDEX` 覆盖。
 - `tessera-cli` 未注册 Ctrl-C 优雅取消，长扫描中断按操作系统默认终止。
 
 更多细节见 [FAQ](FAQ) 与 [功能规格](https://github.com/sutchan/tessera-disk-analyzer/blob/main/docs/functional-spec.md)。

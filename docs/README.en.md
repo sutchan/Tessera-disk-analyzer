@@ -116,7 +116,7 @@ Common options:
 
 See `tessera-cli scan --help` for the full set.
 
-The interface is straightforward: pick a volume or path to start scanning; click the top-left volume chip to switch volumes, or double-click it (or the Tessera name) to scan the next volume directly. Scan and Stop share one primary button, the Export ▼ menu groups JSON, CSV and HTML, and `Ctrl+1` / `Ctrl+2` / `Ctrl+4` (⌘ on macOS) split the view; the sidebar lists volumes compactly as drive plus label and marks the active one. The filter box accepts size, extension, type and name conditions. The larger Settings button at the top-right opens General / Scanning / Interface / About tabs for language, theme, threads, ADS, restore-on-launch, panel visibility, default zoom depth, version, repository, releases and local config paths. See the [functional specification](functional-spec.md) for details.
+The interface is straightforward: pick a volume or path to start scanning; click the top-left volume chip to switch volumes, or double-click it (or the Tessera name) to scan the next volume directly. Scan and Stop share one primary button, the Export ▼ menu groups JSON, CSV and HTML, and `Ctrl+1` / `Ctrl+2` / `Ctrl+4` (⌘ on macOS) split the view; the sidebar lists volumes compactly as drive plus label and marks the active one. The filter box accepts size, extension, type and name conditions. The larger Settings button at the top-right opens General / Scanning / Interface / About tabs for language, theme, threads, ADS, restore-on-launch, panel visibility, default zoom depth, version, repository, releases and local config paths. Below 700 pt wide, the sidebar and details panel collapse into summonable drawers and the view count temporarily degrades (4→2→1); widening the window restores everything without changing saved settings. See the [functional specification](functional-spec.md) for details.
 
 HTML report example:
 
@@ -185,7 +185,7 @@ Confirm Rust 1.95 or newer and install the platform prerequisites. Missing Linux
 - Sizes are logical file lengths: compressed, sparse and deduplicated files may be overstated, and hard links are counted more than once.
 - ADS bytes are reported separately and do not affect treemap areas.
 - GUI HTML export applies the full active filter, JSON only inherits its size floor, and CSV exports the full tree.
-- CLI help and terminal reports are English-only, the HTML report is Chinese-only. CJK fonts come from the OS; use `TESSERA_FONT` to override.
+- CLI help and terminal reports are English-only, the HTML report is Chinese-only. The Space Grotesk brand font is bundled; CJK fonts come from the OS; use `TESSERA_FONT` / `TESSERA_FONT_INDEX` to override.
 - `tessera-cli` installs a graceful Ctrl-C handler: an interrupted scan calls `Scanner::cancel()`, then continues through the existing "partial figures" report and snapshot path. Broken pipes on stdout/stderr are still tolerated and no longer panic.
 
 ## Documentation and links

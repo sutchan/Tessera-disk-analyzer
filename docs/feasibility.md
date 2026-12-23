@@ -182,7 +182,7 @@ JSON 用 Python 3.13 严格解析通过（约 1.39 秒）；HTML 包含树图与
 
 - `one-file-system` 只在 Unix 生效；Windows 按盘符分段。
 - Windows ADS 有实现；其他平台返回 0。
-- CJK 字体从系统加载，不打包；缺字体时中文可能显示方框，可用 `TESSERA_FONT` 覆盖。
+- 品牌字体 Space Grotesk 随程序打包；CJK 字体仍从系统加载，不打包；缺字体时中文可能显示方框，可用 `TESSERA_FONT` / `TESSERA_FONT_INDEX` 覆盖。
 - 非 UTF-8 文件名在 Unix 上会被跳过；Windows 路径通常可用。
 - 文件管理器联动分别调用 explorer / open / xdg-open，缺少统一错误体验。
 
