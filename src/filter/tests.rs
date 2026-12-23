@@ -119,3 +119,26 @@ fn unknown_type_token_is_reported_once() {
     assert!(f.categories.contains(&Category::Video));
     assert_eq!(f.describe().matches("unrecognized").count(), 1);
 }
+
+#[test]
+fn parse_with_errors_is_empty_for_valid_input() {
+    let (filter, errors) = Filter::parse_with_errors(">10mb *.mp4 type:video name:cache");
+    assert!(errors.is_empty());
+    assert!(!filter.is_empty());
+    assert_eq!(filter, Filter::parse(">10mb *.mp4 type:video name:cache"));
+}
+
+#[test]
+fn parse_with_errors_surfaces_unknown_tokens() {
+    let (filter, errors) = Filter::parse_with_errors(">10mb typo:video type:nope");
+    assert_eq!(filter, Filter::parse(">10mb typo:video type:nope"));
+    assert_eq!(
+        errors,
+        vec![
+            "Unrecognized token: typo:video".to_string(),
+            "Unrecognized token: type:nope".to_string(),
+        ]
+    );
+    // The filter still applies (matches nothing) rather than silently passing.
+    assert!(!filter.matches(&node("movie.mp4", 20 * 1024 * 1024, Category::Video)));
+}

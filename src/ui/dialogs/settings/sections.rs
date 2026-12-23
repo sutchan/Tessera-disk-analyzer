@@ -18,7 +18,7 @@ pub(super) fn title(ui: &mut egui::Ui, text: &str) {
     ui.add_space(3.0);
 }
 
-pub(super) fn general(ui: &mut egui::Ui, draft: &mut Settings, lang: Lang, palette: Palette) {
+pub(super) fn general(ui: &mut egui::Ui, draft: &mut Settings, lang: Lang, _palette: Palette) {
     title(ui, lang.t("Appearance", "外观"));
     ui.horizontal(|ui| {
         ui.label(lang.t("Language", "语言"));
@@ -39,15 +39,7 @@ pub(super) fn general(ui: &mut egui::Ui, draft: &mut Settings, lang: Lang, palet
                 }
             });
     });
-    ui.label(
-        RichText::new(lang.t(
-            "Language and theme apply immediately and are saved for the next launch.",
-            "语言与主题即时生效，并保存到下次启动。",
-        ))
-        .size(10.5)
-        .color(palette.dim),
-    );
-
+    // 即时保存/即时生效说明统一放在对话框底部（见 settings.rs），避免重复。
     ui.add_space(10.0);
     ui.separator();
     ui.add_space(6.0);

@@ -2,6 +2,10 @@ use super::*;
 
 #[cfg(feature = "screenshot")]
 use std::path::Path;
+/// `Duration` 不再由父模块的 glob 提供（`app/mod.rs` 的清理改用 `Instant`），
+/// 截图轮询的节流需要显式引入。
+#[cfg(feature = "screenshot")]
+use std::time::Duration;
 
 use eframe::egui::{self, RichText};
 
@@ -45,15 +49,17 @@ impl App {
                 ui.add_space(10.0);
                 ui.label(RichText::new(lang.t("Mouse", "鼠标")).strong());
                 ui.label(lang.t(
-                    "Single click selects · double-click a folder to zoom in · hover for details",
-                    "单击选中 · 双击文件夹放大 · 悬停查看详情",
+                    "Single click selects · double-click a folder to zoom in · double-click a \
+                     volume to scan it · hover for details",
+                    "单击选中 · 双击文件夹放大 · 双击磁盘卷扫描 · 悬停查看详情",
                 ));
                 ui.label(RichText::new(lang.t("Keyboard", "键盘")).strong());
                 ui.label(lang.t(
-                    "Backspace / Esc: up one level · F5: rescan · Ctrl+O: choose a folder · \
+                    "Esc: close the topmost dialog, or go up one level · Backspace: up one level · \
+                     F5: rescan · Ctrl+O: choose a folder · \
                      Ctrl+1 / Ctrl+2 / Ctrl+4: one, two or four views",
-                    "Backspace / Esc：返回上一级 · F5：重新扫描 · Ctrl+O：选择文件夹 · \
-                     Ctrl+1 / Ctrl+2 / Ctrl+4：一、二、四视图",
+                    "Esc：关闭最上层浮层，否则返回上一级 · Backspace：返回上一级 · F5：重新扫描 · \
+                     Ctrl+O：选择文件夹 · Ctrl+1 / Ctrl+2 / Ctrl+4：一、二、四视图",
                 ));
                 ui.add_space(10.0);
                 ui.label(RichText::new(lang.t("Filters", "过滤")).strong());

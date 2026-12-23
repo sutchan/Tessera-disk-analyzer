@@ -84,6 +84,21 @@ impl Filter {
         true
     }
 
+    /// Like [`Filter::parse`], but also returns one message per unrecognized
+    /// token so the UI can surface syntax errors next to the input.
+    ///
+    /// Messages are English; the GUI localizes them from `filter.unknown` when
+    /// the interface language is not English.
+    pub fn parse_with_errors(raw: &str) -> (Self, Vec<String>) {
+        let filter = Self::parse(raw);
+        let errors = filter
+            .unknown
+            .iter()
+            .map(|token| format!("Unrecognized token: {token}"))
+            .collect();
+        (filter, errors)
+    }
+
     /// One line describing the active filter for the status bar.
     pub fn describe(&self) -> String {
         self.describe_for(crate::i18n::Lang::En)

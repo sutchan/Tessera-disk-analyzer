@@ -46,9 +46,12 @@ pub(super) fn volume_switch(app: &mut App, ui: &mut egui::Ui) {
     }
 
     let disks = app.disks.clone();
-    let current = app.current_volume_index();
+    // ✓ follows the effective selection (explicit click wins over the derived
+    // current volume), matching the sidebar's accent outline.
+    let selected_index = app.effective_volume_index();
     let palette = app.palette;
     let mut chosen = None;
+    let mut scan_selected = false;
     let mut refresh = false;
     egui::Popup::from_response(&response)
         .id(egui::Id::unique("toolbar-volume-popup"))
@@ -72,7 +75,7 @@ pub(super) fn volume_switch(app: &mut App, ui: &mut egui::Ui) {
                 );
             }
             for (index, disk) in disks.iter().enumerate() {
-                let selected = current == Some(index);
+                let selected = selected_index == Some(index);
                 let text = format!(
                     "{}{}    {}",
                     if selected { "✓ " } else { "" },
@@ -84,6 +87,21 @@ pub(super) fn volume_switch(app: &mut App, ui: &mut egui::Ui) {
                 }
             }
             ui.separator();
+            // Single click in the list only selects; an explicit button starts
+            // the scan so the popup matches "select first, scan on demand".
+            if ui
+                .add_enabled(
+                    !disks.is_empty(),
+                    egui::Button::new(lang.t("Scan selected volume", "扫描所选磁盘卷")),
+                )
+                .on_hover_text(lang.t(
+                    "Start scanning the volume marked ✓",
+                    "开始扫描标记为 ✓ 的磁盘卷",
+                ))
+                .clicked()
+            {
+                scan_selected = true;
+            }
             if ui.button(lang.t("Refresh volumes", "刷新磁盘卷")).clicked() {
                 refresh = true;
             }
@@ -103,7 +121,10 @@ pub(super) fn volume_switch(app: &mut App, ui: &mut egui::Ui) {
         app.refresh_disks();
     }
     if let Some(index) = chosen {
-        app.scan_volume(index);
+        app.select_volume(index);
+    }
+    if scan_selected {
+        app.scan_selected_volume();
     }
 }
 

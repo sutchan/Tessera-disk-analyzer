@@ -1,8 +1,32 @@
-use eframe::egui::{self, RichText, Sense};
+use eframe::egui::{self, RichText, Sense, Stroke};
 
 use tessera::format::human_size;
 
 use super::{SidebarActions, SidebarData};
+
+/// What a click on a volume row should do.
+///
+/// Single click only selects the volume; a double click scans it. Keeping this
+/// a pure function makes the rule easy to test and keeps the sidebar aligned
+/// with the toolbar chip and the docs.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum VolumeIntent {
+    Select(usize),
+    Scan(usize),
+    None,
+}
+
+pub(super) fn volume_intent(clicked: bool, double_clicked: bool, index: usize) -> VolumeIntent {
+    // A double click also reports `clicked()` on the same frame; check it first
+    // so a double click never degrades into "select only".
+    if double_clicked {
+        VolumeIntent::Scan(index)
+    } else if clicked {
+        VolumeIntent::Select(index)
+    } else {
+        VolumeIntent::None
+    }
+}
 
 pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarActions) {
     let palette = data.palette;
@@ -28,6 +52,7 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
 
     for (index, disk) in data.disks.iter().enumerate() {
         let current = data.current_volume == Some(index);
+        let selected = data.selected_volume == Some(index);
         ui.horizontal(|ui| {
             let name = format!(
                 "{}{}{}",
@@ -47,13 +72,21 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
             } else {
                 RichText::new(name).strong().size(12.0)
             };
-            if ui
+            // Keep the button frameless so rows never change height; the
+            // selected row gets an accent outline painted on top instead. The
+            // current (scanned) volume keeps the `●` marker so the two states
+            // stay distinct.
+            let response = ui
                 .push_id(("sidebar-volume", &disk.mount), |ui| {
                     ui.add(egui::Button::new(text).frame(false))
                 })
                 .inner
                 .on_hover_text(format!(
-                    "{} {} · {}{}",
+                    "{}\n{} {} · {}{}",
+                    data.lang.t(
+                        "Click: select · Double-click: scan",
+                        "单击：选中 · 双击：扫描"
+                    ),
                     data.lang.t("Scan", "扫描"),
                     disk.mount.display(),
                     disk.kind,
@@ -62,10 +95,22 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
                     } else {
                         ""
                     }
-                ))
-                .clicked()
-            {
-                actions.scan_request = Some(disk.mount.clone());
+                ));
+            if selected {
+                ui.painter().rect_stroke(
+                    response.rect,
+                    4.0,
+                    Stroke::new(1.0, palette.accent),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            match volume_intent(response.clicked(), response.double_clicked(), index) {
+                VolumeIntent::Select(target) => actions.select_volume = Some(target),
+                VolumeIntent::Scan(target) => {
+                    actions.select_volume = Some(target);
+                    actions.scan_request = Some(disk.mount.clone());
+                }
+                VolumeIntent::None => {}
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(
@@ -125,4 +170,31 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
     ui.add_space(8.0);
     ui.separator();
     ui.add_space(4.0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{volume_intent, VolumeIntent};
+
+    #[test]
+    fn single_click_selects_without_scanning() {
+        assert_eq!(volume_intent(true, false, 2), VolumeIntent::Select(2));
+    }
+
+    #[test]
+    fn double_click_scans() {
+        assert_eq!(volume_intent(false, true, 2), VolumeIntent::Scan(2));
+    }
+
+    #[test]
+    fn double_click_wins_over_single_click_on_same_frame() {
+        // egui reports `clicked()` on the second click as well; scanning must
+        // win so a double click never degrades into "select only".
+        assert_eq!(volume_intent(true, true, 1), VolumeIntent::Scan(1));
+    }
+
+    #[test]
+    fn no_click_does_nothing() {
+        assert_eq!(volume_intent(false, false, 0), VolumeIntent::None);
+    }
 }

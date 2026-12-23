@@ -167,6 +167,28 @@ pub fn filter_bar(app: &mut App, ui: &mut egui::Ui) {
         });
     }
 
+    let filter_errors = app.views[active].filter_errors.clone();
+    if !filter_errors.is_empty() {
+        ui.push_id("filter-error-row", |ui| {
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new(format!("⚠ {}", filter_errors.join(" · ")))
+                        .size(11.0)
+                        .color(palette.error),
+                );
+                if ui
+                    .push_id("filter-error-clear", |ui| {
+                        ui.small_button(lang.t("Clear", "清空"))
+                    })
+                    .inner
+                    .clicked()
+                {
+                    clear = true;
+                }
+            });
+        });
+    }
+
     if clear {
         app.clear_filter();
     } else if changed {

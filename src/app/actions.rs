@@ -16,6 +16,45 @@ fn export_write_error(path: &Path, err: &std::io::Error, lang: tessera::i18n::La
     }
 }
 
+/// What a single Escape press should do.
+///
+/// Two-level semantics only: close the topmost overlay, otherwise go up one
+/// level. There is deliberately no "stop scan" action here — stopping a scan
+/// is destructive and only available from the explicit Stop buttons.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum EscapeAction {
+    CloseHelp,
+    CloseSettings,
+    CloseTags,
+    CloseExport,
+    ClosePicker,
+    GoUp,
+}
+
+/// Priority follows the overlay draw order in `App::ui` (later drawn = on top):
+/// help, settings, tags, export, picker.
+pub(crate) fn escape_action(
+    help_open: bool,
+    settings_open: bool,
+    tags_open: bool,
+    export_open: bool,
+    picker_open: bool,
+) -> EscapeAction {
+    if help_open {
+        EscapeAction::CloseHelp
+    } else if settings_open {
+        EscapeAction::CloseSettings
+    } else if tags_open {
+        EscapeAction::CloseTags
+    } else if export_open {
+        EscapeAction::CloseExport
+    } else if picker_open {
+        EscapeAction::ClosePicker
+    } else {
+        EscapeAction::GoUp
+    }
+}
+
 impl App {
     // ----- egui ---------------------------------------------------------
 
@@ -60,19 +99,19 @@ impl App {
             return;
         }
         if ctx.input(|input| input.key_pressed(egui::Key::Escape)) {
-            if self.picker_open || self.help_open {
-                self.picker_open = false;
-                self.help_open = false;
-            } else if self.settings_open {
-                self.settings_open = false;
-            } else if self.tag_dialog.is_some() {
-                self.tag_dialog = None;
-            } else if self.export.is_some() {
-                self.export = None;
-            } else if self.scanner.is_some() {
-                self.stop_scan();
-            } else {
-                self.go_up();
+            match escape_action(
+                self.help_open,
+                self.settings_open,
+                self.tag_dialog.is_some(),
+                self.export.is_some(),
+                self.picker_open,
+            ) {
+                EscapeAction::CloseHelp => self.help_open = false,
+                EscapeAction::CloseSettings => self.settings_open = false,
+                EscapeAction::CloseTags => self.tag_dialog = None,
+                EscapeAction::CloseExport => self.export = None,
+                EscapeAction::ClosePicker => self.picker_open = false,
+                EscapeAction::GoUp => self.go_up(),
             }
         }
         if ctx.input(|input| input.key_pressed(egui::Key::Backspace)) {
@@ -146,5 +185,67 @@ impl App {
             }
         };
         outcome
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{escape_action, EscapeAction};
+
+    #[test]
+    fn escape_closes_topmost_overlay_first() {
+        // Draw order in `App::ui`: picker → export → tags → settings → help.
+        assert_eq!(
+            escape_action(true, true, true, true, true),
+            EscapeAction::CloseHelp
+        );
+        assert_eq!(
+            escape_action(false, true, true, true, true),
+            EscapeAction::CloseSettings
+        );
+        assert_eq!(
+            escape_action(false, false, true, true, true),
+            EscapeAction::CloseTags
+        );
+        assert_eq!(
+            escape_action(false, false, false, true, true),
+            EscapeAction::CloseExport
+        );
+        assert_eq!(
+            escape_action(false, false, false, false, true),
+            EscapeAction::ClosePicker
+        );
+    }
+
+    #[test]
+    fn escape_falls_back_to_going_up() {
+        assert_eq!(
+            escape_action(false, false, false, false, false),
+            EscapeAction::GoUp
+        );
+    }
+
+    #[test]
+    fn each_overlay_is_closed_when_it_is_the_only_one() {
+        assert_eq!(
+            escape_action(true, false, false, false, false),
+            EscapeAction::CloseHelp
+        );
+        assert_eq!(
+            escape_action(false, true, false, false, false),
+            EscapeAction::CloseSettings
+        );
+        assert_eq!(
+            escape_action(false, false, true, false, false),
+            EscapeAction::CloseTags
+        );
+        assert_eq!(
+            escape_action(false, false, false, true, false),
+            EscapeAction::CloseExport
+        );
+        assert_eq!(
+            escape_action(false, false, false, false, true),
+            EscapeAction::ClosePicker
+        );
     }
 }
