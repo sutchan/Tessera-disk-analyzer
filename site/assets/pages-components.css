@@ -4,7 +4,7 @@
   padding: 2px 0 2px 14px;
   margin: 18px 0;
 }
-.step b { display: block; font: 600 11px/1 var(--mono); letter-spacing: .14em; color: var(--lime); margin-bottom: 6px; }
+.step b { display: block; font: 600 var(--fs-2)/1 var(--mono); letter-spacing: .14em; color: var(--lime); margin-bottom: 6px; }
 .step h3 { margin: 0 0 6px; }
 
 pre {
@@ -12,13 +12,15 @@ pre {
   padding: 14px 16px;
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-2);
   background: #060908;
   color: #d8e6da;
-  font: 12.5px/1.7 var(--mono);
+  font: var(--fs-3)/1.7 var(--mono);
 }
 html[data-theme="light"] pre { background: #0d1411; color: #d8e6da; }
-code { font-family: var(--mono); font-size: .92em; color: var(--mint); }
+/* Inline code uses a dedicated token so the light theme can keep it readable
+   without also darkening pre blocks (which intentionally stay dark islands). */
+code { font-family: var(--mono); font-size: .92em; color: var(--code, var(--mint)); }
 pre code { color: inherit; }
 
 table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
@@ -29,17 +31,17 @@ th { color: var(--muted); font: 600 11px/1.4 var(--mono); letter-spacing: .1em; 
 .note {
   border: 1px solid var(--line);
   border-left: 3px solid var(--amber);
-  border-radius: 10px;
+  border-radius: var(--radius-2);
   padding: 12px 16px;
   background: var(--panel-2);
-  font-size: 14px;
+  font-size: var(--fs-4);
   color: var(--muted);
   margin: 16px 0;
 }
 
 .faq { border-top: 1px solid var(--line); }
 .faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
-.faq summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+.faq summary { cursor: pointer; font-weight: 600; font-size: var(--fs-5); }
 .faq summary::marker { color: var(--lime); }
 .faq p { margin: 10px 0 2px; color: var(--muted); }
 
@@ -47,25 +49,33 @@ th { color: var(--muted); font: 600 11px/1.4 var(--mono); letter-spacing: .1em; 
   margin-top: 44px;
   padding: 22px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-2);
   background: linear-gradient(160deg, var(--panel-2), var(--panel));
 }
-.next h2 { font-size: 20px; }
+.next h2 { font-size: var(--fs-6); }
 .next-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .btn {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
   padding: 0 16px;
-  border-radius: 9px;
+  border-radius: var(--radius-2);
   border: 1px solid var(--line);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--fs-4);
   font-weight: 600;
 }
 .btn:hover { border-color: var(--lime); text-decoration: none; }
 .btn-primary { background: var(--lime); color: #0d140e; border-color: var(--lime); }
 .btn-primary:hover { background: #d3ff8f; }
+/* P0 trap: darkening --lime in light mode would leave #0d140e text at 2.67:1.
+   Flip bg/text/border together, matching the homepage light override. */
+html[data-theme="light"] .btn-primary {
+  background: #2f5f0c;
+  color: #f6ffe9;
+  border-color: #2f5f0c;
+}
+html[data-theme="light"] .btn-primary:hover { background: #3b7112; }
 
 footer {
   border-top: 1px solid var(--line);
@@ -73,7 +83,7 @@ footer {
   color: var(--muted);
   font-size: 12px;
 }
-.foot { max-width: var(--max); margin: 0 auto; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.foot { max-width: var(--max-content); margin: 0 auto; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .foot nav { display: flex; gap: 14px; margin-left: auto; }
 .foot a { color: var(--muted); }
 
@@ -82,17 +92,24 @@ footer {
 html[data-lang="zh"] .en { display: none !important; }
 html[data-lang="en"] .zh { display: none !important; }
 
-@media (max-width: 640px) {
+/* Breakpoints mirror --break-lg / --break-md / --break-sm: 1024 / 768 / 480.
+   @media cannot read custom properties, so literals are kept in sync. */
+@media (max-width: 1024px) {
+  .bar { gap: 10px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
   .toc ol { columns: 1; }
   .bar nav { width: 100%; order: 3; margin-left: 0; }
   .foot nav { margin-left: 0; width: 100%; }
-  body { font-size: 15px; }
+  body { font-size: var(--fs-5); }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .grid { grid-template-columns: 1fr; }
   .card, .next { padding: 16px; }
-  h1 { font-size: 28px; }
+  h1 { font-size: var(--fs-h1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -101,7 +118,7 @@ html[data-lang="en"] .zh { display: none !important; }
 
 @media (prefers-contrast: more) {
   :root { --muted: #c3d4c4; --line: #3a5244; }
-  html[data-theme="light"] { --muted: #2f3d2e; --line: #8fa38d; }
+  html[data-theme="light"] { --muted: #2f3d2e; --line: #8fa38d; --code: #0a4c3e; }
 }
 
 :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }

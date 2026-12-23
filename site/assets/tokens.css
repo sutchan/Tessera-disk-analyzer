@@ -1,0 +1,83 @@
+/* Tessera design tokens — single source of truth.
+   Loaded FIRST by every page, before its own stylesheets.
+
+   Only tokens whose values are byte-identical across BOTH the homepage bundle
+   (index*.css) and the long-form bundle (pages*.css) live here. This is what
+   prevents the two implementations from drifting (e.g. the amber drift fixed
+   in batch 1).
+
+   Deliberately NOT centralised here (they differ per bundle or are page-only):
+     - surfaces:  --bg/--bg-2/--ink, --panel, --panel-2, --line-soft, --shadow
+     - light text/line tones that differ by design (homepage vs long-form)
+     - font stacks --mono/--sans (different fallbacks per bundle)
+     - type tiers --fs-display (homepage) / --fs-h2 (long-form)
+     - legacy aliases --radius / --max, and --prefers-contrast overrides
+       (long-form only; promoting them would change the homepage). */
+
+/* Space Grotesk is a variable font (fvar); the TTF lives under site/assets/fonts
+   so it ships with the deployed `site` output. URL resolves against this file. */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("fonts/SpaceGrotesk.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Shared neutral bases (dark theme). Light tones differ per bundle and stay
+     local; these dark bases are identical in both. */
+  --line: #22342a;
+  --text: #e9f2ea;
+  --muted: #96aa9c;
+
+  /* Brand / accent tokens — identical in both bundles, both themes.
+     --amber brand truth: matches the logo swatch #ffc24b. */
+  --lime: #c5ff6a;
+  --mint: #63dfc2;
+  --amber: #ffc24b;
+  --code: #63dfc2;
+  --brand-blue: #4f8cff;
+  --success: #63dfc2;
+  --warning: #ffc24b;
+  --danger: #f06a6a;
+
+  /* Type scale — 7 tiers; same names as both bundles for cross-page parity. */
+  --fs-1: 10px;                        /* micro */
+  --fs-2: 11px;                        /* caption */
+  --fs-3: 12px;                        /* body-small */
+  --fs-4: 13px;                        /* subhead */
+  --fs-5: 16px;                        /* body */
+  --fs-6: 20px;                        /* title */
+  --fs-h1: clamp(30px, 4.6vw, 46px);
+
+  /* Radius — 3 tiers only: small 8 / medium 12 / large 18. */
+  --radius-1: 8px;
+  --radius-2: 12px;
+  --radius-3: 18px;
+
+  /* Breakpoints (mirror tokens — @media cannot consume var()). */
+  --break-sm: 480px;
+  --break-md: 768px;
+  --break-lg: 1024px;
+
+  /* Distinct width semantics: long-form read column vs marketing canvas. */
+  --max-content: 1040px;
+  --max-wide: 1180px;
+}
+
+/* Light-theme accent palette — verified identical in both bundles (batch 1).
+   Note: --text/--muted/--line light tones differ per bundle and are NOT here.
+   Dark "app screen" islands re-declare bright accents locally at higher
+   specificity (e.g. .terminal, .hero-visual, .download-panel) and are left
+   untouched so they keep --lime:#c5ff6a even in light mode. */
+html[data-theme="light"] {
+  --lime: #38640f;
+  --mint: #0d7460;
+  --amber: #93600a;
+  --code: #0d7460;
+  --brand-blue: #1d56c9;
+  --success: #0d7460;
+  --warning: #8a5a08;
+  --danger: #c0392b;
+}

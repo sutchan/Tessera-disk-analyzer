@@ -41,7 +41,7 @@
       --line: #2d4636;
       --lime: #c5ff6a;
       --mint: #63dfc2;
-      --amber: #ffc266;
+      --amber: #ffc24b;
       color: var(--text);
       box-shadow: 0 24px 70px rgba(24, 44, 30, .22);
     }
@@ -97,7 +97,11 @@
     }
 
     /* ---------- responsive ---------- */
-    @media (max-width: 1020px) {
+    /* Breakpoints mirror --break-lg / --break-md / --break-sm: 1024 / 768 / 480.
+       @media cannot consume var(), so literals are kept in sync with the tokens. */
+    @media (max-width: 1024px) {
+      .nav { gap: 18px; }
+      .nav-links { gap: 16px; }
       .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
       .hero-visual { max-width: 760px; }
       .float-card { right: 10px; }
@@ -112,12 +116,8 @@
       .flow-arrow { transform: rotate(90deg); }
       .section { padding: 72px 0; }
     }
-    @media (max-width: 900px) {
-      .nav { gap: 18px; }
-      .nav-links { gap: 16px; }
-    }
-    @media (max-width: 760px) {
-      .wrap { width: min(100% - 32px, 1180px); }
+    @media (max-width: 768px) {
+      .wrap { width: min(100% - 32px, var(--max-wide)); }
       .nav { height: 64px; gap: 12px; }
       .nav-links { display: none; }
       .lang-toggle { margin-left: auto; }
@@ -141,11 +141,9 @@
       .download-inner { padding: 24px; }
       .browser img { max-height: 420px; }
     }
-    @media (max-width: 420px) {
+    @media (max-width: 480px) {
       .nav-cta span { display: none; }
       .nav-cta { padding: 9px 10px; }
-    }
-    @media (max-width: 340px) {
       .hero-actions { flex-direction: column; align-items: stretch; }
       .hero-actions .btn { width: 100%; flex: none; }
     }

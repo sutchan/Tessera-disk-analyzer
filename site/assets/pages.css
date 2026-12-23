@@ -1,20 +1,22 @@
 /* Shared styles for Tessera content pages (/guide/, /cli/).
-   The landing page keeps its own inline CSS; this file only serves the
-   long-form pages so they stay small and consistent with the brand tokens. */
+   The landing page keeps its own index*.css bundle; this file only serves the
+   long-form pages so they stay small and consistent with the brand tokens.
+   Shared design tokens (@font-face, :root bases, light accents) live in
+   tokens.css, which every page loads first. */
 
 :root {
   --ink: #080b0a;
   --panel: #0e1512;
   --panel-2: #111d16;
-  --line: #22342a;
-  --text: #e9f2ea;
-  --muted: #96aa9c;
-  --lime: #c5ff6a;
-  --mint: #63dfc2;
-  --amber: #ffc24b;
+
+  /* Long-form-only title tier. Shared tiers live in tokens.css. */
+  --fs-h2: clamp(22px, 2.8vw, 30px);
+
+  --max: var(--max-content); /* legacy alias, do not reuse for marketing pages */
+
   --mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
-  --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  --max: 1040px;
+  /* Latin gets Space Grotesk; CJK falls through to the system stack. */
+  --sans: "Space Grotesk", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
 html[data-theme="light"] {
@@ -24,6 +26,8 @@ html[data-theme="light"] {
   --line: #d5e0d3;
   --text: #131a14;
   --muted: #51624f;
+  /* Light accent variants (--lime/--mint/--amber/--code/--brand-blue/
+     --success/--warning/--danger) now come from tokens.css. */
 }
 
 * { box-sizing: border-box; }
@@ -36,7 +40,7 @@ body {
     radial-gradient(900px 460px at 78% -6%, rgba(197, 255, 106, .09), transparent 62%),
     var(--ink);
   color: var(--text);
-  font: 16px/1.75 var(--sans);
+  font: var(--fs-5)/1.75 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -45,6 +49,9 @@ main, article, section, .card, .step, .note, .next { min-width: 0; }
 a { color: var(--mint); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
+/* NOTE: the homepage uses a functionally equivalent `.skip-link` class
+   (index.css). Kept as `.skip` here to avoid breaking guide/cli markup; both
+   share the same visual + focus behavior. Unify in a later batch if desired. */
 .skip {
   position: absolute;
   left: -999px;
@@ -53,9 +60,12 @@ a:hover { text-decoration: underline; }
   padding: 10px 16px;
   background: var(--lime);
   color: #0d140e;
-  border-radius: 0 0 8px 0;
+  border-radius: 0 0 var(--radius-1) 0;
 }
 .skip:focus { left: 0; }
+/* P0 trap: once --lime darkens in light mode, the dark base text would drop to
+   2.67:1. Flip both sides exactly like the homepage .btn-primary override. */
+html[data-theme="light"] .skip { background: #2f5f0c; color: #f6ffe9; }
 
 .topbar {
   position: sticky;
@@ -67,7 +77,7 @@ a:hover { text-decoration: underline; }
 }
 
 .bar {
-  max-width: var(--max);
+  max-width: var(--max-content);
   margin: 0 auto;
   padding: 12px 20px;
   display: flex;
@@ -86,9 +96,9 @@ a:hover { text-decoration: underline; }
 }
 .brand:hover { text-decoration: none; }
 .brand svg { width: 22px; height: 22px; }
-.brand em { color: var(--lime); font-style: normal; }
+.brand em { color: var(--brand-blue, #4f8cff); font-style: normal; }
 
-.bar nav { display: flex; gap: 16px; margin-left: auto; font-size: 13px; }
+.bar nav { display: flex; gap: 16px; margin-left: auto; font-size: var(--fs-4); }
 .bar nav a { color: var(--muted); }
 .bar nav a[aria-current="page"] { color: var(--text); }
 
@@ -96,55 +106,55 @@ a:hover { text-decoration: underline; }
   min-height: 34px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-1);
   background: transparent;
   color: var(--muted);
-  font: 600 12px/1 var(--sans);
+  font: 600 var(--fs-3)/1 var(--sans);
   cursor: pointer;
 }
 .toggle:hover { color: var(--text); border-color: var(--mint); }
 
-main { max-width: var(--max); margin: 0 auto; padding: 28px 20px 72px; }
+main { max-width: var(--max-content); margin: 0 auto; padding: 28px 20px 72px; }
 
-.crumbs { font-size: 12px; color: var(--muted); margin: 0 0 18px; }
+.crumbs { font-size: var(--fs-3); color: var(--muted); margin: 0 0 18px; }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
 .crumbs li + li::before { content: "/"; margin-right: 6px; color: var(--line); }
 .crumbs a { color: var(--muted); }
 
 h1 {
   margin: 0 0 14px;
-  font-size: clamp(30px, 4.6vw, 46px);
+  font-size: var(--fs-h1);
   line-height: 1.14;
   letter-spacing: -.035em;
   font-weight: 700;
 }
 
-.lede { margin: 0 0 8px; max-width: 62ch; color: var(--muted); font-size: 17px; }
+.lede { margin: 0 0 8px; max-width: 62ch; color: var(--muted); font-size: var(--fs-5); }
 
-.meta-line { margin: 14px 0 0; font: 11px/1.6 var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.meta-line { margin: 14px 0 0; font: var(--fs-2)/1.6 var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 
 .toc {
   margin: 26px 0 8px;
   padding: 16px 18px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-2);
   background: var(--panel);
-  font-size: 13px;
+  font-size: var(--fs-4);
 }
-.toc b { display: block; margin-bottom: 8px; color: var(--muted); font: 600 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.toc b { display: block; margin-bottom: 8px; color: var(--muted); font: 600 var(--fs-2)/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 .toc ol { margin: 0; padding-left: 18px; columns: 2; column-gap: 28px; }
 .toc li { margin: 3px 0; break-inside: avoid; }
 
 section { margin-top: 40px; scroll-margin-top: 74px; }
-h2 { margin: 0 0 12px; font-size: clamp(22px, 2.8vw, 30px); letter-spacing: -.02em; line-height: 1.25; }
-h3 { margin: 26px 0 8px; font-size: 17px; letter-spacing: -.01em; }
+h2 { margin: 0 0 12px; font-size: var(--fs-h2); letter-spacing: -.02em; line-height: 1.25; }
+h3 { margin: 26px 0 8px; font-size: var(--fs-5); letter-spacing: -.01em; }
 p { margin: 0 0 12px; max-width: 68ch; }
 ul, ol { max-width: 68ch; padding-left: 20px; }
 li { margin: 5px 0; }
 
 .card {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-2);
   background: var(--panel);
   padding: 20px;
 }
