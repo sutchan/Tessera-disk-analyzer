@@ -16,6 +16,7 @@
 - 派生面共 13 处，由 `scripts/version.py` 管理：`Cargo.toml`、`Cargo.lock`、中英文 README、展示页徽标/中英文版本说明/Release 按钮、`site/README.md`、项目规范、架构、功能规格。
 - 历史面（CHANGELOG 旧段落、tasks-done、可行性快照、旧 tag/Release、第三方依赖版本）不参与同步。
 - 发布顺序：功能提交 → CI 全绿 → `VERSION` 提升与派生 → 版本提交 → CI 全绿 → `vX.Y.Z` tag → Release workflow。禁止先发 tag 再改版本。
+- 发布门槛实测（2026-12-23）：CI run `51311256502`（`6ef39ca`）为 `completed / cancelled`——6 个 job 中 5 个 success，Windows `check` 卡在 `Verify MSI installer` 直到 45 分钟作业超时；run 62–67 均为同症状，故 §4.2-6「三平台全绿」从未满足。根因是 `msiexec /a ... /qb` 基础 UI 在托管 Runner 无交互桌面弹对话框挂起且 MSI 用相对路径；已改为绝对路径 + `/qn /norestart` + `/L*v` 日志 + 步骤级 10 分钟超时（见 `docs/installer.md` §6）。**打 `v0.4.5` tag 前必须确认修复 push 后的新 run 全绿并保存链接**。
 - 2026-12-12 代码审查修复为进入 `0.4.4` 之后的待发布变更：去除聚合/预览子列表克隆、饱和算术与边界加固、快照根路径长度扣减、标签位掩码越界防护、祖先遍历防环、Esc 层级关闭弹窗、过滤全空提示、导出失败文案收敛；`VERSION` 仍保持 `0.4.4`，尚未打 tag 或发 Release。本地 91 项测试、严格 Clippy 与格式门禁通过；三平台结论以 CI 为准。
 - 2026-12-23 全量审查修复与拆分仍属 `0.4.5` 的待发布内容：修复 `parse_size` 溢出、CLI 选项值吞并、快照节点名路径逃逸与写入上限不一致、预览 `cancelled` 伪装、live 目录计数、GUI 快捷键在输入框聚焦时误触发、同 root 预览的 `tree_version` 失效、树图文字锚点 / 工具栏阈值 / 四视图裁剪等 17 项；17 个超 200 行文件全部拆为子模块（158 个 `.rs`，最大 200 行）；egui 控件 ID 改为 kebab-case 语义名。新增 80 项回归测试，全量 204 项通过（lib 73 / GUI 119 / CLI 12），严格 Clippy 0 警告、fmt 与无 GUI 构建通过，CLI 真实扫描 + JSON/CSV/HTML 导出冒烟通过。
 - 版本契约修正：`scripts/versioning/surfaces.py` 的「project-standard current release status」现在接受「已发布 / 待发布」两种措辞，脚本只校验版本号一致，不再把未发布版本写成已发布；`docs/versioning.md` 已同步。
@@ -67,7 +68,7 @@ SDK 导入库来自 NuGet 包 `Microsoft.Windows.SDK.CPP.x64`（`C:\Users\Admin\
 
 ## 当前已知限制
 
-- 无 MSI / DMG / DEB 安装包；Windows 以 x64 免安装 zip 与源码构建为主。
+- MSI / DMG / DEB 打包链已落地（`docs/installer.md`），但缺付费签名与 Apple 公证凭据，产物均未签名；Windows 另有 x64 免安装 zip 与源码构建。
 - 快照可能过期，恢复时状态栏会标注；快照不保存标签与界面状态。
 - 扫描预览最多显示 3 层目录 / 4 层文件；侧栏文件类型分布只统计可见节点。
 - ADS 字节不计入文件本体大小与树图面积；无法读取命名流时按 0 条处理，不中断扫描。

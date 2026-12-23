@@ -100,14 +100,26 @@ jobs:
       - name: Verify MSI installer
         if: runner.os == 'Windows'
         shell: pwsh
+        timeout-minutes: 10
         run: |
           $version = (Get-Content VERSION).Trim()
-          $msi = "dist/tessera-$version-windows-x64.msi"
-          if (-not (Test-Path $msi)) { throw "MSI 产物缺失: $msi" }
+          $msiPath = "dist/tessera-$version-windows-x64.msi"
+          if (-not (Test-Path $msiPath)) { throw "MSI 产物缺失: $msiPath" }
+          # msiexec 由 Installer 服务解析路径，相对路径可能落到 System32；传绝对路径。
+          $msi = (Resolve-Path $msiPath).Path
           $target = Join-Path $env:RUNNER_TEMP 'msi-verify'
+          $log = Join-Path $env:RUNNER_TEMP 'msi-verify.log'
           New-Item -ItemType Directory -Force -Path $target | Out-Null
-          $proc = Start-Process msiexec.exe -ArgumentList @('/a', "`"$msi`"", '/qb', "TARGETDIR=`"$target`"") -Wait -PassThru
-          if ($proc.ExitCode -ne 0) { throw "msiexec 行政解包失败，退出码 $($proc.ExitCode)" }
+          # /qn 而非 /qb：/qb 在无交互桌面的 Runner 上会弹出需要点击的基础 UI /
+          # 错误对话框并永久挂起，曾令 Windows check 作业每次在 45 分钟超时被取消。
+          $proc = Start-Process msiexec.exe -ArgumentList @(
+            '/a', "`"$msi`"", '/qn', '/norestart',
+            "/L*v `"$log`"", "TARGETDIR=`"$target`""
+          ) -Wait -PassThru
+          if ($proc.ExitCode -ne 0) {
+            if (Test-Path $log) { Get-Content $log -Tail 40 }
+            throw "msiexec 行政解包失败，退出码 $($proc.ExitCode)"
+          }
           foreach ($name in @('tessera.exe', 'tessera-cli.exe', 'LICENSE')) {
             if (-not (Test-Path (Join-Path $target $name))) { throw "MSI 解包缺少 $name" }
           }

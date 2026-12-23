@@ -107,9 +107,12 @@ bash scripts/build_dmg.sh \
 
 ## 6. 校验方式
 
-- MSI：`msiexec /a <msi> /qb TARGETDIR=<dir>` 行政解包，比对 `tessera.exe`、
-  `tessera-cli.exe`、`LICENSE` 是否完整落地，并与构建产物做哈希比对。CI 的
-  Windows `check` 作业在构建后自动执行这一步（与 Linux 的 DEB 校验对称）。
+- MSI：`msiexec /a <msi 绝对路径> /qn /norestart /L*v <log> TARGETDIR=<dir>`
+  静默行政解包，比对 `tessera.exe`、`tessera-cli.exe`、`LICENSE` 是否完整落地，
+  并与构建产物做哈希比对。CI 的 Windows `check` 作业在构建后自动执行这一步
+  （与 Linux 的 DEB 校验对称）。**不要用 `/qb`**：托管 Runner 无交互桌面，
+  基础 UI 或错误对话框会挂起直到 45 分钟作业超时；该步骤另设 10 分钟
+  `timeout-minutes` 并落安装日志，失败时打印日志尾部便于定位。
 - DEB：`dpkg-deb --info` 读取元数据，`dpkg-deb --contents` 校验文件树与权限。
 - DMG：`hdiutil attach` 挂载后检查 `Tessera.app` 结构；CI 中由构建步骤自检产物大小。
 

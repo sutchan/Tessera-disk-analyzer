@@ -116,6 +116,12 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Fixed
 
+- CI Windows `check` no longer cancels at the 45-minute job timeout: the
+  `Verify MSI installer` step used `msiexec /a ... /qb` with a relative MSI
+  path, so on the non-interactive hosted runner the basic-UI/error dialog hung
+  indefinitely. It now passes an absolute path, uses `/qn /norestart` with a
+  verbose log, has its own 10-minute step timeout and prints the log tail on
+  failure. `docs/installer.md` §6 documents the constraint.
 - Live scan progress no longer counts the scan root twice; the folder count now
   matches the final summary.
 - The details content list keeps zero-byte files and empty folders visible when
@@ -223,6 +229,12 @@ All notable changes to Tessera are recorded here. The format follows
   `docs/project-memory.md`, `docs/tasks.md`, `docs/tasks-done.md` and
   `docs/README.md` synced with the 0.4.5 split, the snapshot hardening, the
   new semantic ids and the local MSVC/Windows-SDK link environment recipe.
+- `docs/a11y-acceptance.md`: accessibility acceptance record separating
+  machine-verifiable evidence (accesskit feature, 72 semantic egui ids,
+  keyboard-input suppression tests, reduced-motion, bilingual copy) from the
+  manual screen-reader / keyboard walkthrough still required by NFR-06 and
+  the headless-GUI limitation of this machine. No completion is claimed for
+  the manual acceptance.
 
 ## [0.4.4] - 2026-12-08
 

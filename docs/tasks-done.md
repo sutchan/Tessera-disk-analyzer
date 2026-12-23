@@ -1,6 +1,6 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-23 18:20（Asia/Shanghai）
+> 最后更新：2026-12-23 19:25（Asia/Shanghai）
 
 ## 2026-12-23
 
@@ -17,6 +17,9 @@
 - [x] **文档同步**：`CHANGELOG.md [Unreleased]` 追加 Added/Changed/Fixed/Docs；`docs/architecture.md` 模块树与拆分/ID 说明；`docs/functional-spec.md` FR-12 快照安全口径；`README.md` 已知限制补 Unix 反斜杠文件名快照取舍；`docs/project-standard.md` 当前状态改「0.4.5 待发布」；`docs/project-memory.md` 版本、本轮成果与本机 MSVC/Windows SDK 门禁配方；`docs/tasks.md` 时间戳；`docs/README.md` 索引。
 - [x] **本机门禁环境**：定位并解决 Git Bash `/usr/bin/link` 抢占 MSVC `link.exe` + 缺 `kernel32.lib`/`msvcrt.lib`，配方写入项目记忆（NuGet `winsdk-x64` 导入库 + MSVC `lib/x64` + `bin/Hostx64/x64`），不写入仓库配置。
 - [x] **reduced-motion 收尾**：`src/ui/motion.rs` 的无头测试改为跑两帧（egui `Area` 首帧为 sizing pass 不产出可见 shapes），并在循环内每帧 `textures_delta.clear()` 避免 epaint 的 `Dropped TexturesDelta` panic；`cargo test --bin tessera` 122 项全绿。功能规格 NFR-06、README「减弱动态效果」小节、CHANGELOG Added 与项目记忆同步。
+- [x] **无障碍验收记录**：新增 `docs/a11y-acceptance.md`，把可自动核查证据（`accesskit` feature、72 处语义化 ID、键盘输入抑制测试、reduced-motion、双语文案）与待人工验收步骤（屏幕阅读器、键盘全流程、字体降级、多窗口尺寸）分开写明；本机 GUI 渲染一帧 180s 超时，判定为无交互桌面环境限制，不作为 GUI 启动失败证据，也不宣称 NFR-06 已满足。功能规格 NFR-06、文档索引与 CHANGELOG 已链接。
+- [x] **5 万节点合成压测（2026-12-23，本机 Windows x64）**：`target/perftest/tree` 构造 50,000 空文件 + 100 目录（构造耗时 475.1s，属文件系统建文件开销）；`tessera-cli scan` 扫描 0.4s、扫描 + JSON/CSV/HTML 三导出合计 3.21s，报告 50,000 files / 101 folders、0 B、`permission_errors=0`、`cancelled=false`；JSON 4,310,304 B、CSV 4,150,078 B（50,000 行）、HTML 3,557 B。**未达 100 万节点目标**（按构造速率推算需约 2.6 小时纯构造），慢盘与四视图过滤亦未覆盖；此数据为单次合成树冷扫描，不作通用 benchmark，既有 40 万文件 / 146 秒 / 162 MB 公开基线不变。
+- [x] **CI 三平台门禁阻塞根因与修复**：查 GitHub Actions API 确认 run 62–67 里 Windows `check` 一律在 `Verify MSI installer` 步骤耗尽 45 分钟作业超时被取消（run 66 = `51311256502`，6 个 job 中 5 个 success、1 个 cancelled），故发布门槛 §4.2-6「三平台全绿」从未满足，`v0.4.5` tag 不能打。根因是 `msiexec /a ... /qb` 基础 UI 在托管 Runner 无交互桌面上弹对话框挂起、且 MSI 用相对路径；改为绝对路径 + `/qn /norestart` + `/L*v` 日志 + 步骤级 `timeout-minutes: 10` + 失败打印日志尾部，`docs/installer.md` §6 与 CHANGELOG Fixed 同步。按 §4.1「CI 调整不切版本」，`VERSION` 仍为 `0.4.5` 待发布，需 push 后新 run 全绿才能发版。
 
 ## 2026-12-20
 

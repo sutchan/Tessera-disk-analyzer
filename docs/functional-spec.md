@@ -284,7 +284,7 @@ Tessera 帮用户在一次本地扫描中回答三个问题：
 
 - 关键控件有稳定语义化 ID，便于定位和自动化。
 - 遵循系统「减弱动态效果」偏好（Windows `SPI_GETCLIENTAREAANIMATION` / macOS `reduceMotion` / Unix 环境变量与 GNOME `enable-animations`），可用 `TESSERA_REDUCE_MOTION=1|0` 覆盖；开启后扫描浮层使用静态指示点、静止进度条并关闭 egui 动画。
-- 当前没有屏幕阅读器/键盘全流程验收，也没有 egui 交互自动化；这是公共产品前的缺口，不是已满足项。
+- 当前没有屏幕阅读器/键盘全流程验收，也没有 egui 交互自动化；这是公共产品前的缺口，不是已满足项。自动可核查证据、待人工验收步骤与本环境限制见[无障碍验收记录](a11y-acceptance.md)。
 
 ## 6. 验收清单（功能层）
 
