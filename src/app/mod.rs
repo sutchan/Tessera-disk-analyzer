@@ -49,7 +49,8 @@ pub fn run(
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 820.0])
-            .with_min_inner_size([880.0, 560.0])
+            // 与 UltraTight 档硬下限（约 538pt）配套：允许真机缩到 540pt，触发溢出菜单与抽屉。
+            .with_min_inner_size([540.0, 360.0])
             .with_icon(std::sync::Arc::new(app_icon()))
             .with_title(format!("{} — {}", tessera::APP_NAME, tessera::APP_TAGLINE)),
         ..Default::default()
