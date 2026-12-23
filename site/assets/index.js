@@ -114,7 +114,7 @@
       'rigor.panicTitle': 'Panic macros in production code',
       'rigor.panicBody': 'None of <span class="mono">todo!/unimplemented!/panic!</span>; scanner threads use <span class="mono">catch_unwind</span>, so a panic never freezes the UI forever.',
       'download.title': 'Bring Tessera<br>to your disk.',
-      'download.lead': 'Portable archives for Windows x64, macOS arm64 and Linux x64, ready after unzip, with both GUI and CLI; MSI / DMG / DEB installers are still on the way. Current version <strong>0.4.4</strong>, and every scan stays on your machine.',
+      'download.lead': 'Portable archives for Windows x64, macOS arm64 and Linux x64, ready after unzip, with both GUI and CLI; MSI / DMG / DEB installers are still on the way. Current version <strong>0.4.5</strong>, and every scan stays on your machine.',
       'download.release': 'Go to GitHub Release',
       'download.source': 'Build from source',
       'download.verified': 'Verified',

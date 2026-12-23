@@ -55,7 +55,7 @@ VERSION
 | 英文发布入口 | `docs/README.en.md` | 下载包名称与 `releases/tag/vX.Y.Z` 链接 |
 | 项目展示页 | `site/index.html` | 发布徽标、中文/英文版本说明、Release 按钮链接 |
 | 展示页说明 | `site/README.md` | “当前发布版本” |
-| 现行规范基线 | `docs/project-standard.md`、`docs/architecture.md`、`docs/functional-spec.md` | 文件头基线；项目规范另含当前发布状态 |
+| 现行规范基线 | `docs/project-standard.md`、`docs/architecture.md`、`docs/functional-spec.md` | 文件头基线；项目规范另含当前发布 / 待发布状态（措辞可为「已发布」或「待发布」，脚本只校验版本号一致） |
 
 ### 3.2 不参与同步的历史面
 

@@ -57,7 +57,7 @@ The latest release ships portable archives for three platforms:
 | macOS Apple Silicon (arm64) | `-macos-arm64.tar.gz` | `tessera` and `tessera-cli` |
 | Linux x64 | `-linux-x64.tar.gz` | `tessera` and `tessera-cli` |
 
-Download: [Tessera 0.4.4](https://github.com/sutchan/tessera-disk-analyzer/releases/tag/v0.4.4). Each archive has a matching `.sha256` file; verify it with `sha256sum -c` (Linux), `shasum -a 256 -c` (macOS) or `Get-FileHash` (Windows).
+Download: [Tessera 0.4.5](https://github.com/sutchan/tessera-disk-analyzer/releases/tag/v0.4.5). Each archive has a matching `.sha256` file; verify it with `sha256sum -c` (Linux), `shasum -a 256 -c` (macOS) or `Get-FileHash` (Windows).
 
 ### Build from source
 

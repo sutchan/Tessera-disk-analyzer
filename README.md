@@ -57,7 +57,7 @@ Tessera 的交互思路受 [SpaceSniffer](https://www.uderzo.it/main_products/sp
 | macOS Apple Silicon (arm64) | `-macos-arm64.tar.gz` | 含 `tessera` 与 `tessera-cli` |
 | Linux x64 | `-linux-x64.tar.gz` | 含 `tessera` 与 `tessera-cli` |
 
-下载入口：[Tessera 0.4.4](https://github.com/sutchan/tessera-disk-analyzer/releases/tag/v0.4.4)。每个包都附带同名 `.sha256` 文件；下载后可用 `sha256sum -c`（Linux）、`shasum -a 256 -c`（macOS）或 `Get-FileHash`（Windows）核对。
+下载入口：[Tessera 0.4.5](https://github.com/sutchan/tessera-disk-analyzer/releases/tag/v0.4.5)。每个包都附带同名 `.sha256` 文件；下载后可用 `sha256sum -c`（Linux）、`shasum -a 256 -c`（macOS）或 `Get-FileHash`（Windows）核对。
 
 ### 从源码构建
 
@@ -179,9 +179,13 @@ tessera-cli scan /path/to/folder --html report.html --json report.json --csv fil
 | 文档 | https://github.com/sutchan/tessera-disk-analyzer/tree/main/docs |
 | 最新发布 | https://github.com/sutchan/tessera-disk-analyzer/releases |
 
+### 减弱动态效果
+
+Tessera 跟随系统偏好（Windows 动画开关、macOS「减弱动态效果」、Linux 环境变量与 GNOME 动画设置）；也可用 `TESSERA_REDUCE_MOTION=1` 强制开启、`=0` 强制关闭。开启后界面动画、扫描旋转指示器与进度条动画一并停用，对应 WCAG 2.3.3。
+
 ## 已知限制
 
-- 快照只代表上次扫描时的状态，载入后请按需重扫。
+- 快照只代表上次扫描时的状态，载入后请按需重扫。为防路径逃逸，快照中的非根节点名必须是单一路径分量且不含 NUL；Unix 上名称含 `\` 的合法文件无法写入并载入快照，需要这类目录时请改用重新扫描（安全取舍，见[功能规格](docs/functional-spec.md) FR-12）。
 - 大小口径是逻辑文件长度：压缩、稀疏、去重文件可能被高估，硬链接会被重复计入。
 - ADS 字节单独统计，不计入文件本体大小，也不参与树图面积。
 - GUI 的 HTML 导出应用当前完整过滤，JSON 只继承大小下限，CSV 导出完整树。

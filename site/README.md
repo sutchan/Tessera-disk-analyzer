@@ -46,4 +46,4 @@ python -m http.server 8080
 - `assets/fonts/SpaceGrotesk.ttf`：品牌可变字体（wght 300–700），由 `pages.css` 与 `index.css` 的 `@font-face` 引用；中文仍走下位系统字体
 - `sitemap.xml`、`robots.txt`、`llms.txt`：搜索引擎与生成式引擎入口
 
-截图由 `tessera --shot` 与当前 HTML 报告实拍生成；UI 大版本变化后应重新生成并覆盖。当前发布版本为 `0.4.4`，下载面板与其 SHA256 已同步。
+截图由 `tessera --shot` 与当前 HTML 报告实拍生成；UI 大版本变化后应重新生成并覆盖。当前发布版本为 `0.4.5`，下载面板与其 SHA256 已同步。

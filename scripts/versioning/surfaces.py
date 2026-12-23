@@ -85,8 +85,8 @@ SURFACES = (
     ),
     Surface(
         "docs/project-standard.md",
-        "project-standard current release",
-        r"(\*\*当前状态\*\*：`)([0-9]+\.[0-9]+\.[0-9]+)(` 已发布（tag `v)([0-9]+\.[0-9]+\.[0-9]+)(`)",
+        "project-standard current release status",
+        r"(\*\*当前状态\*\*：`)([0-9]+\.[0-9]+\.[0-9]+)(` (?:已发布|待发布)（tag `v)([0-9]+\.[0-9]+\.[0-9]+)(`)",
         r"\g<1>{version}\g<3>{version}\g<5>",
     ),
     Surface(
