@@ -82,7 +82,13 @@ pub(super) fn volume_switch(app: &mut App, ui: &mut egui::Ui) {
                     disk.mount_label(),
                     tessera::format::human_size(disk.free)
                 );
-                if ui.selectable_label(selected, text).clicked() {
+                if ui
+                    .push_id(("toolbar-volume-entry", &disk.mount), |ui| {
+                        ui.selectable_label(selected, text)
+                    })
+                    .inner
+                    .clicked()
+                {
                     chosen = Some(index);
                 }
             }
@@ -90,10 +96,13 @@ pub(super) fn volume_switch(app: &mut App, ui: &mut egui::Ui) {
             // Single click in the list only selects; an explicit button starts
             // the scan so the popup matches "select first, scan on demand".
             if ui
-                .add_enabled(
-                    !disks.is_empty(),
-                    egui::Button::new(lang.t("Scan selected volume", "扫描所选磁盘卷")),
-                )
+                .push_id("toolbar-volume-scan", |ui| {
+                    ui.add_enabled(
+                        !disks.is_empty(),
+                        egui::Button::new(lang.t("Scan selected volume", "扫描所选磁盘卷")),
+                    )
+                })
+                .inner
                 .on_hover_text(lang.t(
                     "Start scanning the volume marked ✓",
                     "开始扫描标记为 ✓ 的磁盘卷",
@@ -102,7 +111,13 @@ pub(super) fn volume_switch(app: &mut App, ui: &mut egui::Ui) {
             {
                 scan_selected = true;
             }
-            if ui.button(lang.t("Refresh volumes", "刷新磁盘卷")).clicked() {
+            if ui
+                .push_id("toolbar-volume-refresh", |ui| {
+                    ui.button(lang.t("Refresh volumes", "刷新磁盘卷"))
+                })
+                .inner
+                .clicked()
+            {
                 refresh = true;
             }
             ui.add_space(2.0);

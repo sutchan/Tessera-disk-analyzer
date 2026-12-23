@@ -95,7 +95,15 @@ pub fn parse_size(text: &str) -> Option<u64> {
         "t" | "tb" | "tib" => 1024.0 * 1024.0 * 1024.0 * 1024.0,
         _ => return None,
     };
-    Some((value * multiplier).round() as u64)
+    let bytes = (value * multiplier).round();
+    // Rust's float -> int cast saturates, which would silently turn an absurd
+    // `--min-size 999999999999999999999tb` into `u64::MAX` (and an empty
+    // report). Reject anything outside the representable range instead.
+    // `u64::MAX as f64` rounds up to 2^64, hence the exclusive comparison.
+    if !bytes.is_finite() || bytes < 0.0 || bytes >= u64::MAX as f64 {
+        return None;
+    }
+    Some(bytes as u64)
 }
 
 /// `45s`, `2m 31s`, `1h 04m`.

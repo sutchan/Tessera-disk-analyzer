@@ -3,8 +3,10 @@
 //! The GUI is the default when no arguments are given; `scan` runs without
 //! opening a window, which makes Tessera usable on servers over SSH.
 
-use std::ffi::{OsStr, OsString};
+use std::ffi::OsString;
 use std::path::PathBuf;
+
+use args::{number, value};
 
 use tessera::scanner::ScanOptions;
 
@@ -174,20 +176,8 @@ fn parse_scan(args: &[OsString]) -> Result<Command, String> {
     Ok(Command::Scan(request))
 }
 
-fn value(args: &[OsString], index: &mut usize, option: &str) -> Result<OsString, String> {
-    *index += 1;
-    args.get(*index)
-        .cloned()
-        .ok_or_else(|| format!("{option} needs a value"))
-}
-
-fn number<T: std::str::FromStr>(text: &OsStr, option: &str) -> Result<T, String> {
-    let shown = text.to_string_lossy();
-    shown
-        .parse::<T>()
-        .map_err(|_| format!("invalid number for {option}: {shown}"))
-}
-
+/// Shared argument-token helpers (option detection, values, numbers).
+mod args;
 mod help;
 mod interrupt;
 mod run;

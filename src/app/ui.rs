@@ -98,9 +98,15 @@ impl App {
         if self.scanner.is_none() {
             return;
         }
+        self.draw_scan_progress(ctx);
+    }
+
+    pub(crate) fn draw_scan_progress(&mut self, ctx: &egui::Context) {
         let palette = self.palette;
         let progress = self.progress.clone();
-        egui::Area::new(egui::Id::unique("scan-overlay"))
+        // `scan-progress-overlay` 说明这是扫描进度浮层（区别于工具栏/对话框），
+        // 与内部 `scan-progress-overlay-stop` 控件 ID 同域，稳定且语义明确。
+        egui::Area::new(egui::Id::unique("scan-progress-overlay"))
             .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-18.0, -42.0))
             .order(egui::Order::Foreground)
             .show(ctx, |ui| {
@@ -112,13 +118,20 @@ impl App {
                     .show(ui, |ui| {
                         ui.set_width(330.0);
                         ui.horizontal(|ui| {
-                            ui.spinner();
+                            if self.reduced_motion {
+                                // Static indicator: no spinning animation (WCAG 2.3.3).
+                                ui.push_id("scan-progress-static-dot", |ui| {
+                                    ui.label(RichText::new("●").color(palette.accent));
+                                });
+                            } else {
+                                ui.spinner();
+                            }
                             ui.label(RichText::new(self.lang.t("Scanning", "正在扫描")).strong());
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
                                     if ui
-                                        .push_id("scan-overlay-stop", |ui| {
+                                        .push_id("scan-progress-overlay-stop", |ui| {
                                             ui.button(self.lang.t("Stop", "停止"))
                                         })
                                         .inner
@@ -130,12 +143,13 @@ impl App {
                             );
                         });
                         ui.add_space(4.0);
-                        // 扫描总量未知，只展示动画条，避免恒为 0% 的误导百分比。
-                        ui.add(
-                            egui::ProgressBar::new(0.0)
-                                .desired_width(310.0)
-                                .animate(true),
-                        );
+                        // 扫描总量未知，只展示动画条，避免恒为 0% 的误导百分比；
+                        // 减弱动态效果偏好下改为静止条。
+                        let mut bar = egui::ProgressBar::new(0.0).desired_width(310.0);
+                        if !self.reduced_motion {
+                            bar = bar.animate(true);
+                        }
+                        ui.add(bar);
                         ui.add_space(4.0);
                         let stats = match self.lang {
                             Lang::En => format!(

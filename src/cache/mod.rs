@@ -111,6 +111,21 @@ pub fn load(path: &Path) -> io::Result<Tree> {
         let streams = read_u32(&mut input)?;
         let stream_bytes = read_u64(&mut input)?;
         let name = read_string(&mut input)?;
+        // Names are appended to `root_path` by `Tree::path_of`. The root's name
+        // is a display path (it may contain separators), but every other name
+        // must be a single path component: otherwise a crafted snapshot could
+        // make reports and the file manager point outside the scanned tree.
+        // Both separators are checked explicitly: `std::path::is_separator` is
+        // platform-specific, but a snapshot can be opened on another platform.
+        if name.contains('\0')
+            || (index != 0
+                && (name == "." || name == ".." || name.chars().any(|ch| ch == '/' || ch == '\\')))
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "snapshot node name is not a single path component",
+            ));
+        }
 
         let mut node = Node::dir(name, parent, depth);
         node.kind = if kind[0] != 0 {

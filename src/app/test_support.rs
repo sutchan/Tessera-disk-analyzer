@@ -60,6 +60,7 @@ pub(crate) fn test_app() -> App {
         theme,
         palette: Palette::new(theme),
         applied_theme: None,
+        reduced_motion: false,
         path_input: start_dir.display().to_string(),
         tree: None,
         tree_is_preview: false,

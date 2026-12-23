@@ -23,6 +23,10 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
             if let Some(node) = nodes.get_mut(dir_id as usize) {
                 node.errors = node.errors.saturating_add(1);
             }
+            // The directory node exists and `finalize` will count it, so the
+            // live progress counter must count it too even though read_dir
+            // failed. Otherwise progress.dirs under-reports the final tree.
+            shared.dirs.fetch_add(1, Ordering::Relaxed);
             return;
         }
     };

@@ -1,6 +1,7 @@
 pub mod brand;
 pub mod dialogs;
 pub mod drawer;
+pub mod motion;
 pub mod panels;
 pub mod panes;
 pub mod text;

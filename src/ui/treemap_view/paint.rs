@@ -63,7 +63,9 @@ fn paint_dir(painter: &egui::Painter, palette: &Palette, input: &Input<'_>, tile
         );
         if let Some(size_text) = size_text {
             painter.text(
-                header.max - egui::vec2(padding, -1.0),
+                // 与左侧名称同在 header 顶边：用 right_top 而不是 right_bottom，
+                // 否则尺寸文字会落到 header 下方、压在子项矩形上。
+                header.right_top() + egui::vec2(-padding, 1.0),
                 Align2::RIGHT_TOP,
                 size_text,
                 FontId::proportional(10.0),

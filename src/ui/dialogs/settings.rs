@@ -1,73 +1,15 @@
 use eframe::egui::{self, RichText};
 
-use tessera::i18n::Lang;
-
 use crate::app::{App, Settings};
 
+use tabs::{next_reset_confirmation, ResetConfirmation, SettingsTab};
+
+mod tabs;
+
+#[cfg(test)]
+mod tests;
+
 mod sections;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum SettingsTab {
-    General,
-    Scan,
-    Interface,
-    About,
-}
-
-/// Two-step confirmation state for the destructive "reset defaults" action.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-enum ResetConfirmation {
-    #[default]
-    Idle,
-    Pending,
-}
-
-/// Pure state machine for the reset button: first click arms, second click
-/// commits, cancel (or leaving the About tab) disarms. Kept free of egui so the
-/// interaction can be unit-tested.
-fn next_reset_confirmation(
-    current: ResetConfirmation,
-    primary_clicked: bool,
-    cancel_clicked: bool,
-) -> (ResetConfirmation, bool) {
-    if cancel_clicked {
-        return (ResetConfirmation::Idle, false);
-    }
-    match (current, primary_clicked) {
-        (ResetConfirmation::Idle, true) => (ResetConfirmation::Pending, false),
-        (ResetConfirmation::Pending, true) => (ResetConfirmation::Idle, true),
-        _ => (current, false),
-    }
-}
-
-impl SettingsTab {
-    const ALL: [Self; 4] = [Self::General, Self::Scan, Self::Interface, Self::About];
-
-    fn from_index(index: u8) -> Self {
-        Self::ALL
-            .get(index as usize)
-            .copied()
-            .unwrap_or(Self::General)
-    }
-
-    fn index(self) -> u8 {
-        match self {
-            Self::General => 0,
-            Self::Scan => 1,
-            Self::Interface => 2,
-            Self::About => 3,
-        }
-    }
-
-    fn label(self, lang: Lang) -> &'static str {
-        match self {
-            Self::General => lang.t("General", "通用"),
-            Self::Scan => lang.t("Scanning", "扫描"),
-            Self::Interface => lang.t("Interface", "界面"),
-            Self::About => lang.t("About", "关于"),
-        }
-    }
-}
 
 pub fn settings(app: &mut App, ctx: &egui::Context) {
     if !app.settings_open {
@@ -100,12 +42,14 @@ pub fn settings(app: &mut App, ctx: &egui::Context) {
         .default_width(520.0)
         .min_width(460.0)
         .show(ctx, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                for choice in SettingsTab::ALL {
-                    ui.push_id(("settings-tab", choice.index()), |ui| {
-                        ui.selectable_value(&mut tab, choice, choice.label(lang));
-                    });
-                }
+            ui.push_id("settings-tab-strip", |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    for choice in SettingsTab::ALL {
+                        ui.push_id(("settings-tab", choice.code()), |ui| {
+                            ui.selectable_value(&mut tab, choice, choice.label(lang));
+                        });
+                    }
+                });
             });
             ui.separator();
 
@@ -216,31 +160,4 @@ pub fn settings(app: &mut App, ctx: &egui::Context) {
         }
     });
     app.settings_open = open;
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{next_reset_confirmation, ResetConfirmation};
-
-    #[test]
-    fn reset_needs_two_clicks() {
-        let (armed, reset) = next_reset_confirmation(ResetConfirmation::Idle, true, false);
-        assert_eq!(armed, ResetConfirmation::Pending);
-        assert!(!reset, "第一次点击只能进入确认态");
-
-        let (idle, reset) = next_reset_confirmation(armed, true, false);
-        assert_eq!(idle, ResetConfirmation::Idle);
-        assert!(reset, "第二次点击才执行恢复默认");
-    }
-
-    #[test]
-    fn cancel_or_idle_click_never_resets() {
-        let (idle, reset) = next_reset_confirmation(ResetConfirmation::Pending, false, true);
-        assert_eq!(idle, ResetConfirmation::Idle);
-        assert!(!reset);
-
-        let (idle, reset) = next_reset_confirmation(ResetConfirmation::Idle, false, false);
-        assert_eq!(idle, ResetConfirmation::Idle);
-        assert!(!reset);
-    }
 }

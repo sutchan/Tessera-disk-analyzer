@@ -1,6 +1,7 @@
-//! 派生数据的帧缓存：以 `generation` 为失效键，避免逐帧重复遍历整棵树。
+//! 派生数据的帧缓存：以树内容版本为失效键，避免逐帧重复遍历整棵树。
 //!
-//! 树换入（扫描预览 / 完成扫描 / 打开缓存）时 `generation` 递增，缓存自然失效。
+//! 调用方传入的是 `App::tree_version`：换入完整树、或预览内容指纹变化时
+//! 递增，缓存自然失效；内容相同的连续预览刷新不会重跑整树遍历。
 //! 颜色不缓存：标签编辑会即时改写 `tag_hits`，颜色由调用方按当前标签与主题叠加。
 
 use tessera::model::{Category, NodeId, Tree};
@@ -53,8 +54,13 @@ impl FrameCache {
         if !tree.contains(view.focus) {
             return (&[], 0);
         }
-        let key = (generation, view.focus, view.filter_text.clone());
-        if !matches!(&self.children, Some(cache) if cache.key == key) {
+        // 命中路径不克隆 filter_text：每帧省一次 String 分配。
+        let cached = self.children.as_ref().is_some_and(|cache| {
+            cache.key.0 == generation
+                && cache.key.1 == view.focus
+                && cache.key.2 == view.filter_text
+        });
+        if !cached {
             // 缓存只放结构和权重；颜色留给调用方逐帧叠加，标签编辑才能即时生效。
             let filtered = &view.filtered;
             let filter_active = view.filter_active();
@@ -87,6 +93,7 @@ impl FrameCache {
             rows.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| a.name.cmp(&b.name)));
             let total = rows.len();
             rows.truncate(200);
+            let key = (generation, view.focus, view.filter_text.clone());
             self.children = Some(ChildCache { key, rows, total });
         }
         let cache = self.children.as_ref().expect("cache ensured above");

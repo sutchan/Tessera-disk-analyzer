@@ -11,7 +11,9 @@ use super::path::tooltip;
 use super::HEADER;
 
 pub(crate) fn pane(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
-    ui.push_id(("pane", index), |ui| pane_inner(app, ui, rect, index));
+    ui.push_id(("treemap-view-pane", index), |ui| {
+        pane_inner(app, ui, rect, index)
+    });
 }
 
 fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
@@ -35,7 +37,10 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
         egui::pos2(rect.right() - 1.0, rect.bottom() - 1.0),
     );
 
-    let tree = app.tree.as_ref().expect("panes are only drawn with a tree");
+    // `draw_center` 保证有树才调用本函数，但跨模块的不变量不该靠 expect 兜底。
+    let Some(tree) = app.tree.as_ref() else {
+        return;
+    };
     let tags = &app.tags;
     let tag_hits = &app.tag_hits;
     // 布局键用「内容版本」而不是「帧/预览世代 `generation`」：预览每 260 ms

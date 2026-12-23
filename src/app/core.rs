@@ -1,21 +1,24 @@
+//! The `App` struct: its public types and all state fields.
+
 use std::path::PathBuf;
 use std::time::Instant;
 
 use tessera::i18n::Lang;
 use tessera::model::{NodeId, Tree};
 use tessera::scanner::{Progress, Scanner};
-use tessera::tags::{self, TagSet};
+use tessera::tags::TagSet;
 
-use crate::fonts;
 use crate::ui::dialogs::{ExportDialog, Picker, TagDialog};
 use crate::ui::theme::{Palette, ThemeMode};
 
 use super::frame_cache::FrameCache;
-use super::home_dir;
 #[cfg(feature = "screenshot")]
 use super::state::ShotState;
 use super::state::{DiskInfo, View, ViewLayout};
 use super::Settings;
+
+mod new;
+mod views;
 
 /// Colour/icon semantics of a transient status-bar message.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -86,6 +89,9 @@ pub struct App {
     pub theme: ThemeMode,
     pub palette: Palette,
     pub(crate) applied_theme: Option<ThemeMode>,
+    /// OS / `TESSERA_REDUCE_MOTION` reduced-motion preference (WCAG 2.3.3).
+    /// When true, scan progress uses static visuals and egui animations are off.
+    pub reduced_motion: bool,
 
     pub path_input: String,
     /// The installed tree. Shared through an `Arc` so the background snapshot
@@ -153,161 +159,4 @@ pub struct App {
 
     #[cfg(feature = "screenshot")]
     pub(crate) shot: Option<ShotState>,
-}
-
-impl App {
-    pub(crate) fn new(
-        cc: &eframe::CreationContext<'_>,
-        start_path: Option<PathBuf>,
-        shot_path: Option<PathBuf>,
-        view_count: usize,
-    ) -> Self {
-        fonts::install(&cc.egui_ctx);
-        #[cfg(not(feature = "screenshot"))]
-        let _ = &shot_path;
-
-        let settings = Settings::load();
-        let theme = settings.theme;
-        let lang = settings.lang;
-        let default_depth = settings.default_depth;
-        let palette = Palette::new(theme);
-        let layout = ViewLayout::from_count(view_count);
-        let start_dir = start_path
-            .clone()
-            .filter(|path| path.exists())
-            .unwrap_or_else(home_dir);
-
-        let mut app = Self {
-            settings,
-            lang,
-            settings_open: false,
-            settings_tab: 0,
-            volume_menu_open: false,
-            sidebar_drawer_open: false,
-            details_drawer_open: false,
-            theme,
-            palette,
-            applied_theme: None,
-            path_input: start_dir.display().to_string(),
-            tree: None,
-            tree_is_preview: false,
-            last_preview: Instant::now(),
-            generation: 0,
-            content_version: 0,
-            content_fingerprint: None,
-            tree_version: 0,
-            views: (0..layout.count())
-                .map(|_| View::new_with_depth(0, default_depth))
-                .collect(),
-            active: 0,
-            layout,
-            scanner: None,
-            progress: Progress::default(),
-            pending_scan: start_path.clone().filter(|path| path.exists()),
-            tags: TagSet::load_or_default(&tags::config_path()),
-            tag_hits: Vec::new(),
-            tag_dirty: false,
-            // Start one debounce window in the past so the first live preview
-            // paints its tags immediately instead of waiting 500 ms.
-            last_tag_recompute: Instant::now() - super::tag_actions::TAG_DEBOUNCE,
-            tag_dialog: None,
-            top_files: Vec::new(),
-            frame_cache: FrameCache::default(),
-            cache: Vec::new(),
-            snapshot_available: tessera::cache::default_path().exists(),
-            pending_snapshot: None,
-            disks: DiskInfo::list(),
-            selected_volume: None,
-            picker_open: false,
-            picker: Picker::new(&start_dir, lang),
-            export: None,
-            help_open: false,
-            status: super::status::missing_path_status(lang, &start_path),
-            completion: None,
-            frames: 0,
-            #[cfg(feature = "screenshot")]
-            shot: shot_path.map(|path| ShotState {
-                path,
-                requested: false,
-                done: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
-            }),
-        };
-
-        if let Some(path) = start_path {
-            app.path_input = path.display().to_string();
-        }
-        if app.tags.is_empty() {
-            // Persist the starter tags once so the file can be edited by hand.
-            if let Err(err) = app.tags.save(&tags::config_path()) {
-                let message = match app.lang {
-                    Lang::En => format!("Could not save starter tags: {err}"),
-                    Lang::ZhCn => format!("无法保存默认标签：{err}"),
-                };
-                app.set_error(message);
-            }
-        }
-        if app.settings.restore_last && app.pending_scan.is_none() && app.snapshot_available {
-            app.restore_snapshot();
-        }
-        app
-    }
-
-    // ----- views --------------------------------------------------------
-
-    pub fn view(&self) -> &View {
-        &self.views[self.active]
-    }
-
-    pub fn set_layout(&mut self, layout: ViewLayout) {
-        if self.layout == layout {
-            return;
-        }
-        self.layout = layout;
-        let focus = self.tree.as_ref().map(|tree| tree.root).unwrap_or(0);
-        let depth = self.settings.default_depth;
-        while self.views.len() < layout.count() {
-            self.views.push(View::new_with_depth(focus, depth));
-        }
-        if self.active >= layout.count() {
-            self.active = 0;
-        }
-    }
-
-    pub fn set_view(&mut self, index: usize) -> bool {
-        if index < self.views.len() && index < self.layout.count() && self.active != index {
-            self.active = index;
-            return true;
-        }
-        false
-    }
-
-    // ----- narrow-window drawers ----------------------------------------
-
-    /// 窄窗抽屉的运行时归一化，`App::ui` 每帧调用一次：
-    /// - 窗口够宽（`narrow == false`）：清零抽屉开关，回到常驻面板；
-    /// - 窄窗：用户设置里本就隐藏的面板，其抽屉开关一并清零（否则重新显示
-    ///   设置时抽屉会凭空弹出）。
-    ///
-    /// 全程只动运行时字段，不写 `settings.show_sidebar` / `show_details`：
-    /// 用户的持久化面板设置在窄窗里也保持原样。
-    pub(crate) fn normalize_drawers(&mut self, narrow: bool) {
-        if narrow {
-            self.sidebar_drawer_open &= self.settings.show_sidebar;
-            self.details_drawer_open &= self.settings.show_details;
-        } else {
-            self.sidebar_drawer_open = false;
-            self.details_drawer_open = false;
-        }
-    }
-
-    /// 是否有抽屉正开着（仅窄窗下可能为真）。
-    pub(crate) fn drawer_open(&self) -> bool {
-        self.sidebar_drawer_open || self.details_drawer_open
-    }
-
-    /// 收起所有抽屉（Esc / 标题栏 `×` / 点击背板）。
-    pub(crate) fn close_drawers(&mut self) {
-        self.sidebar_drawer_open = false;
-        self.details_drawer_open = false;
-    }
 }

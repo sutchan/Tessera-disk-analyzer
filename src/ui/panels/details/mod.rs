@@ -116,6 +116,7 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
 /// 详情内容：标题栏、子项列表与最大文件。面板包裹与内容分离，窄窗抽屉复用同一份渲染。
 fn body(ui: &mut egui::Ui, data: &DetailsData, actions: &mut DetailsActions) {
     egui::ScrollArea::vertical()
+        .id_salt("details-scroll")
         .auto_shrink([false; 2])
         .show(ui, |ui| {
             actions.header = header::show(ui, data);

@@ -111,6 +111,7 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
 /// 侧栏内容：卷列表、扫描摘要、缓存与标签。面板包裹与内容分离，窄窗抽屉复用同一份渲染。
 fn body(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarActions) {
     egui::ScrollArea::vertical()
+        .id_salt("sidebar-scroll")
         .auto_shrink([false; 2])
         .show(ui, |ui| {
             volumes::show(ui, data, actions);

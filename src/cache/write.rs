@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::model::{NodeKind, Tree};
 
-use super::{category_index_codec, write_string, write_u32, write_u64, MAGIC, VERSION};
+use super::{category_index_codec, write_string, write_u32, write_u64, MAGIC, MAX_NODES, VERSION};
 
 /// Serializes the per-process temp names so two writers in the same process
 /// cannot collide either.
@@ -57,10 +57,11 @@ pub(super) fn ensure_parent(path: &Path) -> io::Result<()> {
 }
 
 fn save_to(tree: &Tree, path: &Path) -> io::Result<u64> {
-    if tree.nodes.len() > u32::MAX as usize {
+    // The reader refuses larger counts, so never write a file it cannot load.
+    if tree.nodes.len() > MAX_NODES as usize {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "snapshot has more than u32::MAX nodes",
+            "snapshot has more nodes than the cache format allows",
         ));
     }
     let mut out = BufWriter::new(File::create(path)?);
@@ -76,8 +77,7 @@ fn save_to(tree: &Tree, path: &Path) -> io::Result<u64> {
     write_u32(&mut out, tree.nodes.len() as u32)?;
 
     for node in &tree.nodes {
-        let parent = node.parent.map(|id| id as i32).unwrap_or(-1);
-        out.write_all(&parent.to_le_bytes())?;
+        out.write_all(&encode_parent(node.parent)?.to_le_bytes())?;
         out.write_all(&[u8::from(node.kind == NodeKind::Dir)])?;
         out.write_all(&[category_index_codec(node.category)])?;
         out.write_all(&node.depth.to_le_bytes())?;
@@ -92,4 +92,30 @@ fn save_to(tree: &Tree, path: &Path) -> io::Result<u64> {
     }
     out.flush()?;
     Ok(std::fs::metadata(path).map(|m| m.len()).unwrap_or(0))
+}
+
+/// Parent ids use a signed 32-bit sentinel (`-1` = none); casting a large
+/// `NodeId` would wrap negative and turn a child into a second root on load.
+fn encode_parent(parent: Option<u32>) -> io::Result<i32> {
+    match parent {
+        None => Ok(-1),
+        Some(id) if id <= i32::MAX as u32 => Ok(id as i32),
+        Some(_) => Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "snapshot parent id exceeds the format limit",
+        )),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parent_ids_stay_within_the_signed_format() {
+        assert_eq!(encode_parent(None).unwrap(), -1);
+        assert_eq!(encode_parent(Some(7)).unwrap(), 7);
+        assert!(encode_parent(Some(i32::MAX as u32 + 1)).is_err());
+        assert!(encode_parent(Some(u32::MAX)).is_err());
+    }
 }

@@ -29,6 +29,7 @@ pub(super) fn build(shared: &Shared, root_path: &Path) -> Option<Tree> {
         shared.started.elapsed().as_millis() as u64,
         shared.errors.load(Ordering::Relaxed),
         shared.skipped_links.load(Ordering::Relaxed),
+        shared.cancel.load(Ordering::Relaxed),
     )
 }
 
@@ -38,6 +39,7 @@ fn build_from(
     elapsed_ms: u64,
     errors: u64,
     skipped_links: u64,
+    cancelled: bool,
 ) -> Option<Tree> {
     if nodes.is_empty() {
         return None;
@@ -177,7 +179,9 @@ fn build_from(
         root_path: root_path.to_path_buf(),
         scanned_at: unix_now(),
         elapsed_ms,
-        cancelled: false,
+        // A preview of a scan that is being cancelled is a partial result;
+        // keep the flag so callers cannot mistake it for a completed tree.
+        cancelled,
         permission_errors: errors,
         skipped_links,
     })

@@ -42,7 +42,9 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
                 .on_hover_text(format!("{} {}", data.lang.t("Rule:", "规则："), tag.rule()));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
-                    .push_id(("sidebar-tag-remove", index), |ui| ui.small_button("×"))
+                    .push_id(("sidebar-tag-remove", &tag.label), |ui| {
+                        ui.small_button("×")
+                    })
                     .inner
                     .on_hover_text(data.lang.t("Remove tag", "删除标签"))
                     .clicked()

@@ -46,6 +46,17 @@ fn size_parser_accepts_common_units() {
 }
 
 #[test]
+fn size_parser_rejects_values_beyond_u64() {
+    assert_eq!(parse_size("999999999999999999999999999999tb"), None);
+    assert_eq!(parse_size("1.5.2mb"), None);
+    assert_eq!(parse_size("16eb"), None);
+    assert_eq!(
+        parse_size("18446744073709549568"),
+        Some(18_446_744_073_709_549_568)
+    );
+}
+
+#[test]
 fn durations_are_human_readable() {
     assert_eq!(human_duration(500), "0.5s");
     assert_eq!(human_duration(151_000), "2m 31s");

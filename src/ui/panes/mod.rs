@@ -145,7 +145,7 @@ fn hidden_note(lang: Lang, active: usize, drawn: usize, total: usize) -> Option<
 
 fn split(area: Rect, layout: ViewLayout) -> Vec<Rect> {
     let gap = GAP;
-    match layout {
+    let rects = match layout {
         ViewLayout::One => vec![area],
         ViewLayout::Two => {
             let width = column_width(area).max(40.0);
@@ -156,7 +156,10 @@ fn split(area: Rect, layout: ViewLayout) -> Vec<Rect> {
         }
         ViewLayout::Quad => {
             let width = column_width(area).max(40.0);
-            let height = ((area.height() - gap) / 2.0).max(40.0);
+            // 只有 pane_plan 保证列宽够用，行高没有对应分档：不能把每行硬撑到
+            // 40 px，否则矮窗口的第二行会画到区域外面。交给 pane_inner 的尺寸
+            // 守卫跳过太小的格子。
+            let height = ((area.height() - gap) / 2.0).max(0.0);
             let xs = [area.min.x, area.min.x + width + gap];
             let ys = [area.min.y, area.min.y + height + gap];
             let mut out = Vec::with_capacity(4);
@@ -170,7 +173,9 @@ fn split(area: Rect, layout: ViewLayout) -> Vec<Rect> {
             }
             out
         }
-    }
+    };
+    // 面板矩形一律裁剪到可用区域内，避免极小窗口下绘制越界。
+    rects.into_iter().map(|rect| rect.intersect(area)).collect()
 }
 
 mod header;

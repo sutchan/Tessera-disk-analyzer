@@ -90,6 +90,7 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
                 .inner_margin(4.0)
                 .show(ui, |ui| {
                     egui::ScrollArea::vertical()
+                        .id_salt("picker-entries-scroll")
                         .auto_shrink([false; 2])
                         .max_height((ui.available_height() - 52.0).max(120.0))
                         .show(ui, |ui| {

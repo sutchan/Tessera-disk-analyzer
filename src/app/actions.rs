@@ -1,4 +1,4 @@
-use super::*;
+//! Keyboard / drag-and-drop actions and report export.
 
 use std::path::Path;
 
@@ -6,6 +6,11 @@ use eframe::egui;
 
 use crate::ui::dialogs::{ExportKind, Picker};
 use tessera::format::human_size;
+
+use super::{App, ViewLayout};
+
+#[cfg(test)]
+mod tests;
 
 /// Shared wording for a failed report write, so JSON, CSV and HTML cannot
 /// drift apart over time.
@@ -63,17 +68,20 @@ impl App {
             input
                 .raw
                 .dropped_files
-                .iter()
+                .first()
                 .map(|file| file.path().to_path_buf())
-                .collect::<Vec<_>>()
         });
-        if let Some(path) = dropped.into_iter().next() {
+        if let Some(path) = dropped {
             self.request_scan(path);
         }
     }
 
     pub(crate) fn handle_keys(&mut self, ctx: &egui::Context) {
-        let typing = ctx.egui_wants_keyboard_input();
+        // 文本框获得键盘焦点时，所有快捷键（含 Esc / Backspace）都让给输入：
+        // 否则在路径/过滤框里按 Ctrl+O、F5 会误触发选择器或整盘重扫。
+        if ctx.egui_wants_keyboard_input() {
+            return;
+        }
         let mut layout_request: Option<ViewLayout> = None;
         ctx.input_mut(|input| {
             if input.key_pressed(egui::Key::F5) {
@@ -94,9 +102,6 @@ impl App {
         });
         if let Some(layout) = layout_request {
             self.set_layout(layout);
-        }
-        if typing {
-            return;
         }
         if ctx.input(|input| input.key_pressed(egui::Key::Escape)) {
             match escape_action(
@@ -185,67 +190,5 @@ impl App {
             }
         };
         outcome
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{escape_action, EscapeAction};
-
-    #[test]
-    fn escape_closes_topmost_overlay_first() {
-        // Draw order in `App::ui`: picker → export → tags → settings → help.
-        assert_eq!(
-            escape_action(true, true, true, true, true),
-            EscapeAction::CloseHelp
-        );
-        assert_eq!(
-            escape_action(false, true, true, true, true),
-            EscapeAction::CloseSettings
-        );
-        assert_eq!(
-            escape_action(false, false, true, true, true),
-            EscapeAction::CloseTags
-        );
-        assert_eq!(
-            escape_action(false, false, false, true, true),
-            EscapeAction::CloseExport
-        );
-        assert_eq!(
-            escape_action(false, false, false, false, true),
-            EscapeAction::ClosePicker
-        );
-    }
-
-    #[test]
-    fn escape_falls_back_to_going_up() {
-        assert_eq!(
-            escape_action(false, false, false, false, false),
-            EscapeAction::GoUp
-        );
-    }
-
-    #[test]
-    fn each_overlay_is_closed_when_it_is_the_only_one() {
-        assert_eq!(
-            escape_action(true, false, false, false, false),
-            EscapeAction::CloseHelp
-        );
-        assert_eq!(
-            escape_action(false, true, false, false, false),
-            EscapeAction::CloseSettings
-        );
-        assert_eq!(
-            escape_action(false, false, true, false, false),
-            EscapeAction::CloseTags
-        );
-        assert_eq!(
-            escape_action(false, false, false, true, false),
-            EscapeAction::CloseExport
-        );
-        assert_eq!(
-            escape_action(false, false, false, false, true),
-            EscapeAction::ClosePicker
-        );
     }
 }

@@ -4,7 +4,7 @@ use crate::model::{Category, Node};
 #[test]
 fn root_only_preview_is_available() {
     let nodes = vec![Node::dir("root", None, 0)];
-    let tree = build_from(&nodes, Path::new("root"), 0, 0, 0).unwrap();
+    let tree = build_from(&nodes, Path::new("root"), 0, 0, 0, false).unwrap();
     assert_eq!(tree.nodes.len(), 1);
     assert_eq!(tree.root, 0);
     assert_eq!(tree.total_dirs(), 1);
@@ -21,7 +21,7 @@ fn folds_deep_files_into_visible_ancestors() {
     nodes.push(Node::dir("hidden", Some(4), 4));
     nodes.push(Node::file("small.bin", Some(5), 5, 90, Category::Other));
 
-    let tree = build_from(&nodes, Path::new("root"), 12, 0, 0).unwrap();
+    let tree = build_from(&nodes, Path::new("root"), 12, 0, 0, false).unwrap();
     assert_eq!(tree.total_size(), 100);
     assert_eq!(tree.total_files(), 2);
     assert_eq!(tree.total_dirs(), 5);
@@ -37,4 +37,13 @@ fn folds_deep_files_into_visible_ancestors() {
         .copied()
         .unwrap();
     assert_eq!(tree.node(folder).size, 90);
+}
+
+#[test]
+fn cancelled_preview_is_marked_partial() {
+    let nodes = vec![Node::dir("root", None, 0)];
+    let tree = build_from(&nodes, Path::new("root"), 0, 0, 0, true).unwrap();
+    assert!(tree.cancelled);
+    let live = build_from(&nodes, Path::new("root"), 0, 0, 0, false).unwrap();
+    assert!(!live.cancelled);
 }

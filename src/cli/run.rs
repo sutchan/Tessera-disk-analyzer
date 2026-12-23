@@ -1,9 +1,12 @@
 use std::io::Write;
 
-use tessera::format::{human_count, human_duration, human_size};
-use tessera::scanner::{Progress, Scanner};
+use tessera::format::human_size;
+use tessera::scanner::Scanner;
 
 use super::ScanRequest;
+
+mod progress;
+use progress::draw_progress;
 
 /// Writes to stdout without panicking when the consumer closes the pipe early
 /// (`tessera-cli ... | head`). Broken pipes are deliberately ignored.
@@ -14,7 +17,7 @@ fn out(args: std::fmt::Arguments<'_>) {
 }
 
 /// Same contract as [`out`], for diagnostics on stderr.
-fn err(args: std::fmt::Arguments<'_>) {
+pub(super) fn err(args: std::fmt::Arguments<'_>) {
     let mut stderr = std::io::stderr().lock();
     let _ = stderr.write_fmt(args);
     let _ = stderr.flush();
@@ -174,32 +177,4 @@ pub(super) fn exit_code(cancelled: bool) -> i32 {
     } else {
         0
     }
-}
-
-fn draw_progress(progress: &Progress) {
-    let mut line = format!(
-        "  {:>9}  {:>10} files  {:>9} folders  {:>8}",
-        human_size(progress.bytes),
-        human_count(progress.files),
-        human_count(progress.dirs),
-        human_duration(progress.elapsed.as_millis() as u64)
-    );
-    if !progress.current_dir.is_empty() {
-        let current = truncate(&progress.current_dir, 60);
-        line.push_str("  ");
-        line.push_str(&current);
-    }
-    if progress.errors > 0 {
-        line.push_str(&format!("  [{} errors]", progress.errors));
-    }
-    err(format_args!("\r{line}\x1b[K"));
-}
-
-fn truncate(text: &str, max: usize) -> String {
-    if text.chars().count() <= max {
-        return text.to_string();
-    }
-    let mut out: String = text.chars().take(max.saturating_sub(1)).collect();
-    out.push('…');
-    out
 }

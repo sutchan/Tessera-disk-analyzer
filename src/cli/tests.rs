@@ -103,6 +103,16 @@ fn missing_option_value_is_reported() {
 }
 
 #[test]
+fn an_option_cannot_be_consumed_as_another_options_value() {
+    assert!(parse(args(&["scan", "/tmp", "--json", "--csv"]))
+        .unwrap_err()
+        .contains("--json needs a value"));
+    assert!(parse(args(&["--shot", "--views", "2"]))
+        .unwrap_err()
+        .contains("--shot needs a value"));
+}
+
+#[test]
 fn cancelled_scan_still_exports_a_partial_tree() {
     // Mirrors the CLI interrupt path: flipping the flag then joining produces
     // a `cancelled` tree that the report writers can consume.
