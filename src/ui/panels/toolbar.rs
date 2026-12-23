@@ -1,6 +1,7 @@
 use eframe::egui::{self, RichText};
 
 use crate::app::{App, ViewLayout};
+use crate::ui::dialogs::ExportDialog;
 use crate::ui::theme::Palette;
 
 use super::toolbar_metrics as m;
@@ -137,15 +138,18 @@ fn row(app: &mut App, ui: &mut egui::Ui) -> f32 {
             }
         }
 
-        if ui
-            .push_id("toolbar-open", |ui| ui.button(app.lang.t("Open…", "打开…")))
-            .inner
-            .clicked()
-        {
-            app.open_picker();
+        if layout.overflow_actions {
+            overflow_menu(app, ui);
+        } else {
+            if ui
+                .push_id("toolbar-open", |ui| ui.button(app.lang.t("Open…", "打开…")))
+                .inner
+                .clicked()
+            {
+                app.open_picker();
+            }
+            toolbar_export::export_menu(app, ui);
         }
-
-        toolbar_export::export_menu(app, ui);
 
         ui.separator();
         if layout.inline_views {
@@ -303,6 +307,80 @@ fn view_layout_combo(app: &mut App, ui: &mut egui::Ui, compact: bool) {
     });
 }
 
+/// 极窄档（窗口 < 620pt）把「打开…」「导出 ▼」收进 `···` 溢出菜单，
+/// 省下的约 100px 让路径框、Scan/Stop 与右侧簇都不再重叠。
+fn overflow_menu(app: &mut App, ui: &mut egui::Ui) {
+    let palette = app.palette;
+    let lang = app.lang;
+    let has_tree = app.tree.is_some();
+    let response = ui
+        .push_id("toolbar-overflow-menu", |ui| {
+            ui.add_sized(
+                [m::OVERFLOW_BUTTON_WIDTH, m::ROW_HEIGHT],
+                // egui 内置字体缺 U+22EF（⋯ 会渲染成豆腐块），用三个中点 ··· 等价呈现。
+                egui::Button::new(RichText::new("···").size(15.0).strong().color(palette.text))
+                    .fill(palette.panel_alt)
+                    .stroke(egui::Stroke::new(1.0, palette.border)),
+            )
+        })
+        .inner
+        .on_hover_text(lang.t(
+            "More actions: Open… and Export…",
+            "更多操作：打开… 与 导出…",
+        ));
+
+    let mut open_picker = false;
+    let mut export = None;
+    egui::Popup::from_toggle_button_response(&response)
+        .id(egui::Id::unique("toolbar-overflow-menu-popup"))
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| {
+            ui.set_min_width(toolbar_export::MENU_WIDTH);
+            if ui
+                .push_id("toolbar-overflow-open", |ui| {
+                    ui.add_sized(
+                        [toolbar_export::MENU_WIDTH, 24.0],
+                        egui::Button::new(RichText::new(lang.t("Open…", "打开…")).size(12.0)),
+                    )
+                })
+                .inner
+                .on_hover_text(lang.t("Open a folder or file picker", "打开文件夹或文件选择器"))
+                .clicked()
+            {
+                open_picker = true;
+                ui.close();
+            }
+            ui.add_enabled_ui(has_tree, |ui| {
+                ui.push_id("toolbar-overflow-export", |ui| {
+                    ui.menu_button(
+                        RichText::new(lang.t("Export…", "导出…")).size(12.0),
+                        |ui| {
+                            if let Some(kind) = toolbar_export::export_entries(ui, lang) {
+                                export = Some(kind);
+                                ui.close();
+                            }
+                        },
+                    )
+                })
+                .inner
+                .response
+                .on_hover_text(lang.t(
+                    toolbar_export::EXPORT_TOOLTIP.0,
+                    toolbar_export::EXPORT_TOOLTIP.1,
+                ));
+            });
+            if export.is_some() {
+                ui.close();
+            }
+        });
+    if open_picker {
+        app.open_picker();
+    }
+    if let Some(kind) = export {
+        app.export = Some(ExportDialog::new(kind));
+    }
+}
+
 /// 路径框收缩后显示不下的路径，悬停可看全文。
 fn path_hover_text(path: &str, field_width: f32, lang: tessera::i18n::Lang) -> Option<String> {
     if path.is_empty() || text_fits(path, field_width, 12.5) {
@@ -335,15 +413,60 @@ mod tests {
         app
     }
 
-    /// 无头跑一帧顶栏单行，返回右侧按钮簇的水平余量（负值 = 与左侧控件重叠）。
-    fn row_slack(screen_width: f32, app: &mut App) -> f32 {
-        let ctx = egui::Context::default();
-        crate::ui::theme::apply(&ctx, crate::ui::theme::ThemeMode::Dark);
+    /// 收集本帧绘制的所有文本及其位置，供测试断言菜单项存在 / 模拟点击。
+    fn painted_texts(output: &egui::FullOutput) -> Vec<(String, egui::Rect)> {
+        fn walk(shape: &egui::Shape, out: &mut Vec<(String, egui::Rect)>) {
+            match shape {
+                egui::Shape::Text(text) => out.push((
+                    text.galley.text().to_string(),
+                    egui::Rect::from_min_size(text.pos, text.galley.size()),
+                )),
+                egui::Shape::Vec(shapes) => {
+                    for shape in shapes {
+                        walk(shape, out);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut out = Vec::new();
+        for clipped in &output.shapes {
+            walk(&clipped.shape, &mut out);
+        }
+        out
+    }
+
+    /// 无头跑一帧顶栏单行，返回右侧按钮簇的水平余量（负值 = 与左侧控件重叠）
+    /// 以及本帧绘制出的文本。同一个 `ctx` 可连续跑帧以模拟弹层交互。
+    fn row_frame(
+        ctx: &egui::Context,
+        screen_width: f32,
+        app: &mut App,
+        click: Option<egui::Pos2>,
+    ) -> (f32, Vec<(String, egui::Rect)>) {
+        crate::ui::theme::apply(ctx, crate::ui::theme::ThemeMode::Dark);
+        let mut events = Vec::new();
+        if let Some(pos) = click {
+            events.push(egui::Event::PointerMoved(pos));
+            events.push(egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed: true,
+                modifiers: Default::default(),
+            });
+            events.push(egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed: false,
+                modifiers: Default::default(),
+            });
+        }
         let raw = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
                 egui::vec2(screen_width, 600.0),
             )),
+            events,
             ..Default::default()
         };
         let mut slack = f32::NAN;
@@ -352,15 +475,28 @@ mod tests {
             ui.scope_builder(
                 egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
-                    egui::vec2(screen_width - 20.0, m::HEIGHT),
+                    egui::vec2(screen_width - m::ROW_MARGINS, m::HEIGHT),
                 )),
                 |ui| {
                     slack = row(app, ui);
                 },
             );
         });
+        let texts = painted_texts(&output);
         output.textures_delta.clear();
-        slack
+        (slack, texts)
+    }
+
+    fn row_slack(screen_width: f32, app: &mut App) -> f32 {
+        let ctx = egui::Context::default();
+        row_frame(&ctx, screen_width, app, None).0
+    }
+
+    fn text_center(texts: &[(String, egui::Rect)], needle: &str) -> Option<egui::Pos2> {
+        texts
+            .iter()
+            .find(|(text, _)| text == needle)
+            .map(|(_, rect)| rect.center())
     }
 
     #[test]
@@ -375,6 +511,165 @@ mod tests {
                 "screen {screen}: 顶栏右侧簇与左侧控件重叠 {:.1} px",
                 -slack
             );
+        }
+    }
+
+    #[test]
+    fn ultra_tight_row_never_overlaps_down_to_540() {
+        // 620–667 行内保留「打开…」「导出 ▼」，靠路径框临时下限避免重叠；
+        // <620 换成 ··· 溢出菜单，路径框下限回升，一路到 540 仍不重叠。
+        for screen in [
+            680.0_f32, 670.0, 668.0, 667.0, 660.0, 640.0, 621.0, 620.0, 619.0, 610.0, 600.0, 580.0,
+            560.0, 540.0,
+        ] {
+            for with_tree in [true, false] {
+                let mut app = if with_tree {
+                    app_with_tree()
+                } else {
+                    crate::app::test_support::test_app()
+                };
+                let slack = row_slack(screen, &mut app);
+                assert!(
+                    slack >= 0.0,
+                    "screen {screen} (tree={with_tree}): 顶栏右侧簇与左侧控件重叠 {:.1} px",
+                    -slack
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn overflow_menu_appears_only_below_620() {
+        let ctx = egui::Context::default();
+        for (screen, expect_overflow) in [(619.0_f32, true), (620.0, false), (621.0, false)] {
+            let mut app = app_with_tree();
+            let (_, texts) = row_frame(&ctx, screen, &mut app, None);
+            let has_overflow = texts.iter().any(|(text, _)| text == "···");
+            let has_inline_open = texts.iter().any(|(text, _)| text == "Open…");
+            let has_inline_export = texts.iter().any(|(text, _)| text == "Export ▼");
+            assert_eq!(
+                has_overflow, expect_overflow,
+                "screen {screen}: ··· 溢出菜单出现状态不符"
+            );
+            assert_eq!(
+                has_inline_open, !expect_overflow,
+                "screen {screen}: 行内「打开…」状态不符"
+            );
+            assert_eq!(
+                has_inline_export, !expect_overflow,
+                "screen {screen}: 行内「导出 ▼」状态不符"
+            );
+        }
+    }
+
+    #[test]
+    fn overflow_menu_exposes_open_and_all_three_export_entries() {
+        let ctx = egui::Context::default();
+        let mut app = app_with_tree();
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+        let overflow_at = text_center(&texts, "···").expect("··· button is painted");
+
+        // 点击 ··· 后弹层在下一帧绘制。
+        let _ = row_frame(&ctx, 560.0, &mut app, Some(overflow_at));
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+        assert!(
+            text_center(&texts, "Open…").is_some(),
+            "溢出菜单应有「打开…」条目"
+        );
+        let export_at = text_center(&texts, "Export…").expect("溢出菜单应有「导出…」子入口");
+
+        let _ = row_frame(&ctx, 560.0, &mut app, Some(export_at));
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+        let joined = texts
+            .iter()
+            .map(|(text, _)| text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        for expected in [
+            "JSON  ·  full tree data",
+            "CSV  ·  file list",
+            "HTML  ·  visual report",
+        ] {
+            assert!(
+                joined.contains(expected),
+                "导出子菜单缺少 {expected}，实际绘制：{joined}"
+            );
+        }
+    }
+
+    #[test]
+    fn overflow_menu_actions_reach_picker_and_export_dialog() {
+        let ctx = egui::Context::default();
+        let mut app = app_with_tree();
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+        let _ = row_frame(
+            &ctx,
+            560.0,
+            &mut app,
+            Some(text_center(&texts, "···").unwrap()),
+        );
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+
+        // 「打开…」条目调用 app.open_picker()。
+        let _ = row_frame(
+            &ctx,
+            560.0,
+            &mut app,
+            Some(text_center(&texts, "Open…").unwrap()),
+        );
+        assert!(app.picker_open, "溢出菜单的「打开…」应唤起文件选择器");
+
+        // 重新打开菜单，点「导出…」子入口里的 JSON，应打开导出对话框。
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+        let _ = row_frame(
+            &ctx,
+            560.0,
+            &mut app,
+            Some(text_center(&texts, "···").unwrap()),
+        );
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+        let _ = row_frame(
+            &ctx,
+            560.0,
+            &mut app,
+            Some(text_center(&texts, "Export…").unwrap()),
+        );
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+        let json_at = text_center(&texts, "JSON  ·  full tree data").expect("JSON 条目可见");
+        let _ = row_frame(&ctx, 560.0, &mut app, Some(json_at));
+        assert!(
+            app.export.is_some(),
+            "溢出菜单的导出条目应打开 ExportDialog"
+        );
+    }
+
+    #[test]
+    fn overflow_menu_labels_are_bilingual() {
+        let ctx = egui::Context::default();
+        let mut app = app_with_tree();
+        app.lang = tessera::i18n::Lang::ZhCn;
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+        assert!(text_center(&texts, "···").is_some());
+
+        let _ = row_frame(
+            &ctx,
+            560.0,
+            &mut app,
+            Some(text_center(&texts, "···").unwrap()),
+        );
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+        assert!(text_center(&texts, "打开…").is_some());
+        let export_at = text_center(&texts, "导出…").expect("中文「导出…」子入口可见");
+
+        let _ = row_frame(&ctx, 560.0, &mut app, Some(export_at));
+        let (_, texts) = row_frame(&ctx, 560.0, &mut app, None);
+        let joined = texts
+            .iter()
+            .map(|(text, _)| text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        for expected in ["完整树数据", "文件清单", "可视化报告"] {
+            assert!(joined.contains(expected), "中文导出菜单缺少 {expected}");
         }
     }
 

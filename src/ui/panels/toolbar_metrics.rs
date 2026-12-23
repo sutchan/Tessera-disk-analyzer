@@ -28,6 +28,27 @@ pub(super) const ROW_HEIGHT: f32 = 24.0;
 pub(super) const PRIMARY_BUTTON_WIDTH: f32 = 58.0;
 /// Width of a narrow-window drawer wake button (sidebar / details).
 pub(super) const DRAWER_TOGGLE_WIDTH: f32 = 24.0;
+/// Width of the `···` overflow-menu button in the ultra-tight tier.
+pub(super) const OVERFLOW_BUTTON_WIDTH: f32 = 24.0;
+/// 极窄档按钮预留：行内「打开…」与「导出 ▼」被 `···` 取代后省下的宽度。
+/// 两项实测宽度（无头 egui，12.5pt）约 61.1 / 64.3，连同两处行内间距 4，
+/// 减去 `···` 自身 24 与一处间距 4，共省约 101 px。
+const OVERFLOW_SAVINGS: f32 = 101.0;
+pub(super) const BUTTONS_WIDTH_ULTRA_TIGHT: f32 = BUTTONS_WIDTH_TIGHT - OVERFLOW_SAVINGS;
+
+/// 顶栏左右内边距之和（`toolbar()` 的 `inner_margin`），用于把窗口宽度换算为
+/// `layout()` / `toolbar_tier()` 使用的行可用宽度。
+pub(super) const ROW_MARGINS: f32 = 20.0;
+/// 窗口宽度低于该值时，路径框下限临时压到 [`INPUT_MIN_WIDTH_SQUEEZE`]、
+/// 保持「打开…」「导出 ▼」仍在行内且不与右侧簇重叠（实测重叠起点约 667pt）。
+pub(super) const SQUEEZE_WINDOW_MIN_WIDTH: f32 = 668.0;
+pub(super) const SQUEEZE_MIN_WIDTH: f32 = SQUEEZE_WINDOW_MIN_WIDTH - ROW_MARGINS;
+pub(super) const INPUT_MIN_WIDTH_SQUEEZE: f32 = 32.0;
+/// 窗口宽度低于该值时，「打开…」「导出 ▼」收进 `···` 溢出菜单。
+pub(super) const ULTRA_TIGHT_WINDOW_MIN_WIDTH: f32 = 620.0;
+pub(super) const ULTRA_TIGHT_MIN_WIDTH: f32 = ULTRA_TIGHT_WINDOW_MIN_WIDTH - ROW_MARGINS;
+/// 溢出菜单省下的宽度反哺路径框：极窄档下限回到 60px（比挤压档更可用）。
+pub(super) const INPUT_MIN_WIDTH_ULTRA_TIGHT: f32 = 60.0;
 
 /// Row width thresholds. `< 900` hides the brand mark and name, `< 760`
 /// collapses the three view switches into a drop-down, `< 700` drops the path
@@ -52,6 +73,8 @@ pub(super) enum Tier {
     Narrow,
     /// No brand, view switches behind a drop-down.
     Minimal,
+    /// No brand, view drop-down, and "Open…"/"Export ▼" behind a `···` menu.
+    UltraTight,
 }
 
 /// Everything the toolbar row needs to know before it lays out its children.
@@ -66,6 +89,8 @@ pub(super) struct Layout {
     pub inline_views: bool,
     /// 窄窗档：收紧行内间距、视图下拉更窄、为抽屉唤出按钮留位置。
     pub compact: bool,
+    /// 极窄档（窗口 < 620pt）：用 `···` 溢出菜单取代行内「打开…」「导出 ▼」。
+    pub overflow_actions: bool,
     /// Width to subtract from the remaining row when sizing the path field.
     pub buttons_width: f32,
     /// Lower bound for the path field.
@@ -81,26 +106,37 @@ pub(super) fn toolbar_tier(available_width: f32) -> Tier {
         Tier::Compact
     } else if available_width >= INLINE_VIEWS_MIN_WIDTH {
         Tier::Narrow
-    } else {
+    } else if available_width >= ULTRA_TIGHT_MIN_WIDTH {
         Tier::Minimal
+    } else {
+        Tier::UltraTight
     }
 }
 
 pub(super) fn layout(available_width: f32) -> Layout {
     let tier = toolbar_tier(available_width);
     let tight = available_width < TIGHT_MIN_WIDTH;
+    let squeeze = available_width < SQUEEZE_MIN_WIDTH;
+    let ultra_tight = tier == Tier::UltraTight;
     Layout {
         tier,
         brand_mark: tier == Tier::Wide,
         brand_name: matches!(tier, Tier::Wide | Tier::Compact),
-        inline_views: tier != Tier::Minimal,
+        inline_views: matches!(tier, Tier::Wide | Tier::Compact | Tier::Narrow),
         compact: tight,
-        buttons_width: if tight {
+        overflow_actions: ultra_tight,
+        buttons_width: if ultra_tight {
+            BUTTONS_WIDTH_ULTRA_TIGHT
+        } else if tight {
             BUTTONS_WIDTH_TIGHT
         } else {
             BUTTONS_WIDTH
         },
-        input_min_width: if tight {
+        input_min_width: if ultra_tight {
+            INPUT_MIN_WIDTH_ULTRA_TIGHT
+        } else if squeeze {
+            INPUT_MIN_WIDTH_SQUEEZE
+        } else if tight {
             INPUT_MIN_WIDTH_TIGHT
         } else {
             INPUT_MIN_WIDTH
@@ -121,7 +157,9 @@ mod tests {
         assert_eq!(toolbar_tier(BRAND_NAME_MIN_WIDTH - 1.0), Tier::Narrow);
         assert_eq!(toolbar_tier(INLINE_VIEWS_MIN_WIDTH), Tier::Narrow);
         assert_eq!(toolbar_tier(INLINE_VIEWS_MIN_WIDTH - 1.0), Tier::Minimal);
-        assert_eq!(toolbar_tier(520.0), Tier::Minimal);
+        assert_eq!(toolbar_tier(ULTRA_TIGHT_MIN_WIDTH), Tier::Minimal);
+        assert_eq!(toolbar_tier(ULTRA_TIGHT_MIN_WIDTH - 1.0), Tier::UltraTight);
+        assert_eq!(toolbar_tier(520.0), Tier::UltraTight);
     }
 
     #[test]
@@ -177,6 +215,52 @@ mod tests {
             tight.buttons_width - normal.buttons_width <= toggles,
             "窄窗留出的额外宽度不该超过两个唤出按钮本身"
         );
+    }
+
+    /// 窗口宽 619 / 620 / 621 的三档边界：只有 619 出现 ··· 溢出菜单。
+    #[test]
+    fn ultra_tight_boundary_619_620_621() {
+        let below = layout(619.0 - ROW_MARGINS);
+        let at = layout(620.0 - ROW_MARGINS);
+        let above = layout(621.0 - ROW_MARGINS);
+        assert!(below.overflow_actions, "619pt 应启用 ··· 溢出菜单");
+        assert!(!at.overflow_actions, "620pt 不应出现 ··· 溢出菜单");
+        assert!(!above.overflow_actions, "621pt 不应出现 ··· 溢出菜单");
+        assert_eq!(below.tier, Tier::UltraTight);
+        assert_eq!(at.tier, Tier::Minimal);
+        assert_eq!(above.tier, Tier::Minimal);
+        assert_eq!(below.buttons_width, BUTTONS_WIDTH_ULTRA_TIGHT);
+        assert_eq!(at.buttons_width, BUTTONS_WIDTH_TIGHT);
+        assert_eq!(at.input_min_width, INPUT_MIN_WIDTH_SQUEEZE);
+        assert_eq!(above.input_min_width, INPUT_MIN_WIDTH_SQUEEZE);
+    }
+
+    /// 620–667pt 行内仍保留「打开…」「导出 ▼」，靠路径框临时下限消化重叠。
+    #[test]
+    fn squeeze_band_keeps_inline_actions_without_overflow() {
+        for screen in [620.0_f32, 640.0, 667.0, 668.0] {
+            let l = layout(screen - ROW_MARGINS);
+            assert!(!l.overflow_actions, "screen {screen}: 不该出现 ···");
+            assert_eq!(l.buttons_width, BUTTONS_WIDTH_TIGHT);
+            assert_eq!(
+                l.input_min_width,
+                if screen < SQUEEZE_WINDOW_MIN_WIDTH {
+                    INPUT_MIN_WIDTH_SQUEEZE
+                } else {
+                    INPUT_MIN_WIDTH_TIGHT
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn ultra_tight_overflow_frees_width_for_the_path_field() {
+        let ultra = layout(ULTRA_TIGHT_MIN_WIDTH - 1.0 - ROW_MARGINS);
+        let squeezed = layout(SQUEEZE_MIN_WIDTH - 1.0);
+        assert!(ultra.buttons_width < squeezed.buttons_width);
+        assert!(ultra.input_min_width > squeezed.input_min_width);
+        assert_eq!(ultra.buttons_width, BUTTONS_WIDTH_ULTRA_TIGHT);
+        assert_eq!(ultra.input_min_width, INPUT_MIN_WIDTH_ULTRA_TIGHT);
     }
 
     #[test]
