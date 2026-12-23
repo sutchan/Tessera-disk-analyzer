@@ -31,6 +31,7 @@ screenshot = ["gui", "dep:image"]
 [dependencies]
 rayon = "1.10"
 eframe = { version = "0.38", optional = true, default-features = false, features = [
+    "accesskit",
     "default_fonts",
     "glow",
     "clipboard",
