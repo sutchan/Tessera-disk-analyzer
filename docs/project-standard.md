@@ -74,7 +74,7 @@
 7. Release 资产包含 `tessera`、`tessera-cli`、README、LICENSE、CHANGELOG、`VERSION`、SHA256。
 8. 版本号、tag、Release 标题一致；未验证的功能不得写进发布说明。
 
-**当前状态**：`0.4.5` 待发布（tag `v0.4.5` 尚未创建；本轮为修复与源码拆分，VERSION 已提升但发布窗口未开启，README 与展示页下载入口已指向该待发布 tag，必须在同一发布窗口推 `v0.4.5` 后由 Release workflow 构建三平台产物）；`0.4.4` 为最近已发布版本；`0.4.3` 为前一发布版本；`0.4.2` 为未单独发布的开发基线。仓库已公开，CI 由 GitHub 托管 Runner 在 push/PR 上自动执行版本一致性、三平台与 MSRV 门禁。
+**当前状态**：`0.4.5` 已发布（tag `v0.4.5`；本轮为修复、语义化 ID、源码拆分、reduced-motion 与 CI 门禁修复，三平台 CI 全绿后由 Release workflow 构建并发布产物）；`0.4.4` 为前一发布版本；`0.4.3` 为更早发布版本；`0.4.2` 为未单独发布的开发基线。仓库已公开，CI 由 GitHub 托管 Runner 在 push/PR 上自动执行版本一致性、三平台与 MSRV 门禁。
 
 ## 5. 代码与模块规范
 

@@ -1,6 +1,6 @@
 # Tessera 项目记忆
 
-> 面向后续接手者的当前状态快照。最后更新：2026-12-23，对应 `0.4.5`（待发布：全量审查修复 + 语义化 ID + 17 文件源码拆分 + 版本契约修正）。
+> 面向后续接手者的当前状态快照。最后更新：2026-12-23，对应 `0.4.5`（已发布：全量审查修复 + 语义化 ID + 17 文件源码拆分 + reduced-motion + CI 门禁修复 + 版本契约修正）。
 > 规范以[项目规范](project-standard.md)为准，结构以[技术架构](architecture.md)为准，任务以[任务清单](tasks.md)为准；本文件只记录跨会话需要快速恢复的上下文。
 
 ## 身份与入口
@@ -12,7 +12,7 @@
 
 ## 当前版本与发布
 
-- 唯一版本源：仓库根 `VERSION`，当前 `0.4.5`（2026-12-23 bump patch，13 个派生面已同步）。`v0.4.5` 尚未打 tag，未发 Release；README 与展示页下载入口已指向该待发布 tag，必须在同一发布窗口推 tag 后由 Release workflow 构建产物。
+- 唯一版本源：仓库根 `VERSION`，当前 `0.4.5`（2026-12-23 bump patch，13 个派生面已同步）。`v0.4.5` tag 已推送，Release 由 tag 驱动的 `release.yml` 构建并发布；README 与展示页下载入口指向该 tag。
 - 派生面共 13 处，由 `scripts/version.py` 管理：`Cargo.toml`、`Cargo.lock`、中英文 README、展示页徽标/中英文版本说明/Release 按钮、`site/README.md`、项目规范、架构、功能规格。
 - 历史面（CHANGELOG 旧段落、tasks-done、可行性快照、旧 tag/Release、第三方依赖版本）不参与同步。
 - 发布顺序：功能提交 → CI 全绿 → `VERSION` 提升与派生 → 版本提交 → CI 全绿 → `vX.Y.Z` tag → Release workflow。禁止先发 tag 再改版本。

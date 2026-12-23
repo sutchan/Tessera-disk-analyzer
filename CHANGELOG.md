@@ -6,6 +6,8 @@ All notable changes to Tessera are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-23
+
 ### Added
 
 - External-action handoff kit for the two remaining blocked tasks: `docs/handoff.md`

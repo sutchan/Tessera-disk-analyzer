@@ -30,6 +30,7 @@
 - [已完成任务](tasks-done.md)：历史交付、验证与提交记录。
 - [剩余外部动作交接清单](handoff.md)：Wiki 首帖、社交预览上传、签名/公证的逐步操作与一键核验工具。
 - [CHANGELOG](../CHANGELOG.md)：版本变更记录。
+- [发布说明](release-notes/v0.4.5.md)：tag 驱动的 Release 正文；[模板](release-notes/TEMPLATE.md) 与历史版本正文同目录。
 - [展示页说明](../site/README.md)：`site/` 四份静态页的构建、部署、中英文切换与 SEO 入口。
 
 ## 阅读建议
