@@ -7,7 +7,7 @@ use eframe::egui::{self, Color32, RichText};
 use tessera::format::{human_count, human_duration, human_size};
 use tessera::i18n::Lang;
 
-use crate::ui::text::{char_width, fit};
+use crate::ui::text::{fit, text_width};
 use crate::ui::theme::{Palette, ThemeMode};
 
 /// Status-bar font size; shared by `fit` so the budget math stays in sync.
@@ -131,11 +131,6 @@ fn completion_detail(lang: Lang, badge: &CompletionBadge) -> String {
             badge.root
         ),
     }
-}
-
-/// Approximate rendered width of `text`, using the same table `fit` uses.
-fn text_width(text: &str, font_size: f32) -> f32 {
-    text.chars().map(|ch| char_width(ch, font_size)).sum()
 }
 
 /// Initial status for a start path that does not exist.

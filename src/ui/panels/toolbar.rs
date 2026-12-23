@@ -393,11 +393,7 @@ fn path_hover_text(path: &str, field_width: f32, lang: tessera::i18n::Lang) -> O
 }
 
 fn text_fits(text: &str, width: f32, font_size: f32) -> bool {
-    let needed: f32 = text
-        .chars()
-        .map(|ch| crate::ui::text::char_width(ch, font_size))
-        .sum();
-    needed + 12.0 <= width
+    crate::ui::text::text_width(text, font_size) + 12.0 <= width
 }
 
 #[cfg(test)]
